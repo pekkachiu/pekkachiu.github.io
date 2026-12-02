@@ -98,7 +98,7 @@
   <div class="card">
     <h2>QQQ 價格與持有部位</h2>
     <div class="row"><div class="seg" id="rangeSeg"></div></div>
-    <canvas id="priceChart" height="320"></canvas>
+    <canvas id="priceChart" data-h="320"></canvas>
     <div class="legend">
       <span><i class="dot" style="background:rgba(42,157,92,.35)"></i>TQQQ</span>
       <span><i class="dot" style="background:rgba(41,128,185,.25)"></i>QQQ</span>
@@ -120,7 +120,7 @@
       <div><label>開始日期</label><input type="date" id="btFrom"></div>
     </div>
     <div class="scroll"><table id="btTbl"></table></div>
-    <canvas id="eqChart" height="260" style="margin-top:10px"></canvas>
+    <canvas id="eqChart" data-h="260" style="margin-top:10px"></canvas>
     <div class="legend" id="eqLegend"></div>
     <p class="muted" style="margin-top:6px">QQQ / TQQQ 用還原股利價格；TQQQ 2010-02 前以 QQQ 3 倍合成。回測不代表未來。</p>
   </div>
@@ -155,7 +155,7 @@
   'use strict';
   const C = QqqCore;
   const COLORS = { 3: '#2a9d5c', 1: '#2980b9', 0: '#95a5a6' };
-  const BG = { 3: 'rgba(42,157,92,.18)', 1: 'rgba(41,128,185,.12)', 0: 'rgba(149,165,166,.18)' };
+  const BG = { 3: 'rgba(42,157,92,.26)', 1: 'rgba(41,128,185,.2)', 0: 'rgba(149,165,166,.3)' };
   const KEY = 'qqq-tqqq-regime';
   const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
   const ui = {
@@ -356,7 +356,8 @@
   // ---------- 畫圖 ----------
   function setup(canvas) {
     const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth, h = Number(canvas.getAttribute('height'));
+    // 顯示高度存在 data-h；canvas.height 是實際像素（× 螢幕倍率），不能拿來當顯示高度
+    const w = canvas.clientWidth, h = Number(canvas.dataset.h);
     canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -417,10 +418,15 @@
     const g = setup($('priceChart'));
     const { fx, fy } = axes(g, dates, lo, hi, ui.range === 'all' || ui.range === '10y');
     const { ctx, h, T, B } = g;
-    for (let i = 0; i < dates.length; i++) {          // 背景：該日實際持有部位（lag1 後）
-      const held = from + i >= 2 ? a.st[from + i - 2] : 0;
-      ctx.fillStyle = BG[held];
-      ctx.fillRect(fx(i - 0.5), T, Math.max(fx(i + 0.5) - fx(i - 0.5), 1) + 0.5, h - T - B);
+    // 背景：該日實際持有部位（lag1 後）；同部位連續的日子合併成一塊，避免半透明重疊變深
+    const heldAt = (i) => (from + i >= 2 ? a.st[from + i - 2] : 0);
+    for (let s0 = 0; s0 < dates.length;) {
+      let e = s0;
+      while (e + 1 < dates.length && heldAt(e + 1) === heldAt(s0)) e++;
+      const x0 = Math.max(fx(s0 - 0.5), g.L), x1 = Math.min(fx(e + 0.5), g.w - g.R);
+      ctx.fillStyle = BG[heldAt(s0)];
+      ctx.fillRect(Math.round(x0), T, Math.max(Math.round(x1) - Math.round(x0), 1), h - T - B);
+      s0 = e + 1;
     }
     const xs = dates.map((_, i) => fx(i));
     drawPath(ctx, xs, exitL.map(fy), '#c0392b', 1, [4, 3]);

@@ -1219,7 +1219,7 @@ pre code {
   vertical-align: middle;
 }
 .links-of-author a::before {
-  background: #ff0dfc;
+  background: #58df3c;
   display: inline-block;
   margin-right: 3px;
   transform: translateY(-2px);
@@ -2638,6 +2638,8 @@ header.header {
   --brand-hover-color: var(--accent);
   --menu-item-bg-color: var(--accent-soft);
   --theme-color: var(--accent);
+  --table-row-odd-bg-color: rgba(60,45,30,0.03);
+  --table-row-hover-bg-color: var(--accent-soft);
   color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -2659,6 +2661,8 @@ header.header {
   --code-text: #f2b727;
   --shadow: 0 6px 24px rgba(0,0,0,0.25);
   --shadow-hover: 0 10px 32px rgba(0,0,0,0.4);
+  --table-row-odd-bg-color: rgba(232,232,228,0.03);
+  --table-row-hover-bg-color: var(--accent-soft);
   color-scheme: dark;
 }
 html {

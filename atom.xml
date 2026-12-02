@@ -9,7 +9,28 @@
   <link href="https://pekkachiu.github.io/atom.xml" rel="self"/>
   <rights>All rights reserved 2026, PekkaChiu</rights>
   <title>PekkaChiu</title>
-  <updated>2026-10-13T05:44:32.529Z</updated>
+  <updated>2026-12-02T11:09:04.350Z</updated>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Trading" scheme="https://pekkachiu.github.io/categories/Trading/"/>
+    <category term="交易工具" scheme="https://pekkachiu.github.io/tags/%E4%BA%A4%E6%98%93%E5%B7%A5%E5%85%B7/"/>
+    <category term="QQQ" scheme="https://pekkachiu.github.io/tags/QQQ/"/>
+    <category term="TQQQ" scheme="https://pekkachiu.github.io/tags/TQQQ/"/>
+    <category term="回測" scheme="https://pekkachiu.github.io/tags/%E5%9B%9E%E6%B8%AC/"/>
+    <content>
+      <![CDATA[<p>長期持有 QQQ 會遇到 2000 年 −83% 那種回撤；直接抱 TQQQ 更慘。這個工具用兩個很簡單的指標，每天收盤判斷該持有 <strong>TQQQ、QQQ 還是現金</strong>。</p><span id="more"></span><p>👉 <a href="/tools/qqq-tqqq-regime.html">直接打開工具</a></p><hr><h2 id="規則"><a href="#規則" class="headerlink" title="規則"></a>規則</h2><p>每天美股收盤後看一次，訊號改變就在<strong>下一個交易日收盤</strong>換倉：</p><ol><li><strong>趨勢</strong>：QQQ 收盤距 52 週最高收盤跌幅超過「出場」門檻 → 全部換現金；回到「進場」門檻以內才重新持有。</li><li><strong>槓桿</strong>：20 日年化波動低於門檻才持 TQQQ，波動升高退回 QQQ。</li><li>部分組合要求新訊號連續 N 天相同才切換（確認天數），減少來回洗。</li></ol><p>為什麼低波動才開 3 倍？槓桿 ETF 每天再平衡，耗損約是 3σ²；波動有延續性，低波動通常伴隨穩定上漲，這時 3 倍的期望報酬最高。波動放大時同樣的 3 倍會被來回震盪吃掉，退回 1 倍比較划算。</p><h2 id="四種預設組合"><a href="#四種預設組合" class="headerlink" title="四種預設組合"></a>四種預設組合</h2><p>回測用 NASDAQ-100 指數從 1986 年合成 3 倍（扣借款成本與費用），訓練期 1986 ~ 2018 挑參數、2019 之後只驗證；單邊成本 0.1%，現金賺短期國庫券利率。</p><table><thead><tr><th>組合</th><th>規則</th><th>訓練 年化 &#x2F; Sharpe &#x2F; 最大回撤</th><th>驗證 年化 &#x2F; Sharpe &#x2F; 最大回撤</th><th>換倉 &#x2F; 年</th></tr></thead><tbody><tr><td>最高報酬</td><td>距高 20%、一律 TQQQ、確認 3 天</td><td>26.1% &#x2F; 0.69 &#x2F; −87%</td><td>37.0% &#x2F; 0.82 &#x2F; −68%</td><td>0.8</td></tr><tr><td>報酬優先</td><td>距高 15%、波動 &lt; 30% → TQQQ、確認 3 天</td><td>24.7% &#x2F; 0.70 &#x2F; −80%</td><td>30.1% &#x2F; 0.77 &#x2F; −58%</td><td>2.7</td></tr><tr><td>平衡</td><td>距高 −20% 出 &#x2F; −15% 進、波動 18% 進 &#x2F; 20% 出</td><td>21.4% &#x2F; 0.71 &#x2F; −59%</td><td>27.1% &#x2F; 0.81 &#x2F; −43%</td><td>4.4</td></tr><tr><td>1 倍穩健</td><td>距高 15%、只持 QQQ</td><td>14.4% &#x2F; 0.82 &#x2F; −35%</td><td>15.1% &#x2F; 0.84 &#x2F; −25%</td><td>—</td></tr><tr><td>QQQ 買進持有</td><td></td><td>12.8% &#x2F; 0.59 &#x2F; −83%</td><td>21.2% &#x2F; 0.91 &#x2F; −35%</td><td>0</td></tr></tbody></table><p>幾個重點：</p><ul><li><strong>3 倍只放大報酬與回撤，Sharpe 沒有變好</strong>。風險調整後最好的是「1 倍穩健」。</li><li>「平衡」的波動門檻有遲滯（18% 才進、20% 才出），舊版沒有遲滯時每年要換 9 次。</li><li>下跌時改持 SQQQ 回測全面最差，所以下跌一律持現金。</li><li>逐年重選參數的前進式測試，1996 ~ 2018 年化 13.0% vs QQQ 11.5%，2019 起 26.0% vs 21.2%，Sharpe 都沒有勝過 QQQ。這是「拿回撤換報酬」的工具，不是穩定的超額報酬。</li></ul><h2 id="工具功能"><a href="#工具功能" class="headerlink" title="工具功能"></a>工具功能</h2><ul><li><strong>今天應持有</strong>：依最後一個收盤算出的部位、目前部位從哪天開始、距 52 週高與 20 日波動、QQQ 跌破多少會出場。訊號剛改變或還在確認中會有提示。</li><li><strong>四種組合目前狀態</strong>：一次看所有組合現在持有什麼。</li><li><strong>價格圖</strong>：背景顏色是當天實際持有的部位，紅線是出場線、橘線是重新進場線。</li><li><strong>換倉紀錄</strong>、<strong>從任一天開始的回測</strong>、<strong>每月定期投入試算</strong>（和 QQQ、TQQQ 持有比較）。</li><li>自訂參數與選擇會存在瀏覽器（localStorage），不會上傳。</li></ul><h2 id="資料怎麼來"><a href="#資料怎麼來" class="headerlink" title="資料怎麼來"></a>資料怎麼來</h2><p>歷史收盤（1999 起）是部署時從 yfinance 匯出的靜態檔；之後的交易日，網頁打開時直接向幣安 QQQ 永續合約的公開 API 抓 1 小時 K 線，取美股收盤（紐約 16:00）那一刻的價格，再用重疊日換算到 ETF 價格，誤差約 0.1%，不影響訊號。重要決定前請用券商報價確認。</p><h2 id="加倉與提領"><a href="#加倉與提領" class="headerlink" title="加倉與提領"></a>加倉與提領</h2><p>用每月投入、每半年提領的情境測 27 個 10 年視窗：</p><ul><li><strong>加倉一到就買最好</strong>。等回檔 5 ~ 10% 才買、分 3 個月買、等低波動才買，期末都比較少。</li><li><strong>提領需要時才賣最好</strong>。提前賣出放 6 ~ 12 個月緩衝金，期末少 7 ~ 21%。策略本身在空頭就會轉現金，額外擇時只是多持現金。</li></ul><hr><p>本文與工具是個人研究紀錄，不構成投資建議。槓桿 ETF 可能在短時間內大幅虧損。</p>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/12/02/qqq-tqqq-regime/</id>
+    <link href="https://pekkachiu.github.io/2026/12/02/qqq-tqqq-regime/"/>
+    <published>2026-12-02T11:30:00.000Z</published>
+    <summary>
+      <![CDATA[<p>長期持有 QQQ 會遇到 2000 年 −83% 那種回撤；直接抱 TQQQ 更慘。這個工具用兩個很簡單的指標，每天收盤判斷該持有 <strong>TQQQ、QQQ 還是現金</strong>。</p>]]>
+    </summary>
+    <title>QQQ / TQQQ / 現金 輪動 — 用距高點與波動決定要不要開槓桿</title>
+    <updated>2026-12-02T11:09:04.350Z</updated>
+  </entry>
   <entry>
     <author>
       <name>PekkaChiu</name>

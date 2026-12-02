@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QQQ / TQQQ / 現金 輪動 — PekkaChiu</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8f5ec; --card: #fff; --border: #e6e6e6; --accent: #c05b4d; --text: #34495e;
+      --dim: #8a8a8a; --green: #2a9d5c; --blue: #2980b9; --gray: #95a5a6; --red: #c0392b; --orange: #e67e22;
+      --mono: Consolas, Monaco, Menlo, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Source Sans Pro', 'Helvetica Neue', Arial, sans-serif; background: var(--bg); color: var(--text);
+           border-top: 3px solid var(--accent); min-height: 100vh; line-height: 1.6; }
+    ::selection { background: var(--accent); color: #fff; }
+    .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 60px; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    header h1 { font-size: 24px; }
+    header a { color: var(--accent); text-decoration: none; font-size: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 18px; margin-bottom: 16px; }
+    .card h2 { font-size: 17px; margin-bottom: 12px; }
+    .muted { color: var(--dim); font-size: 13px; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .presets button { border: 1px solid var(--border); background: #fff; padding: 6px 14px; border-radius: 4px; cursor: pointer;
+                      font: inherit; color: var(--text); }
+    .presets button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .custom { display: none; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; }
+    .custom.on { display: grid; }
+    label { font-size: 13px; color: var(--dim); display: block; }
+    input, select { width: 100%; padding: 5px 8px; border: 1px solid var(--border); border-radius: 4px; font: 14px var(--mono);
+                    background: #fefefe; color: var(--text); }
+    .hero { display: grid; grid-template-columns: minmax(200px, 1fr) 2fr; gap: 18px; align-items: center; }
+    .badge { text-align: center; border-radius: 8px; padding: 18px 10px; color: #fff; }
+    .badge .s { font-size: 40px; font-weight: 700; line-height: 1.1; }
+    .badge .t { font-size: 13px; opacity: .9; }
+    .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .kv div { border-left: 3px solid var(--border); padding-left: 10px; }
+    .kv b { display: block; font: 600 18px var(--mono); }
+    .alert { margin-top: 12px; padding: 10px 12px; border-radius: 4px; background: rgba(230,126,34,.1); border-left: 3px solid var(--orange); font-size: 14px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--dim); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 10px; }
+    .row > div { min-width: 120px; }
+    .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 4px; overflow: hidden; }
+    .seg button { border: 0; background: #fff; padding: 4px 10px; cursor: pointer; font: inherit; font-size: 13px; color: var(--text); }
+    .seg button.on { background: var(--text); color: #fff; }
+    canvas { width: 100%; display: block; }
+    .legend { font-size: 13px; color: var(--dim); margin-top: 6px; display: flex; flex-wrap: wrap; gap: 14px; }
+    ul.notes { padding-left: 20px; font-size: 14px; }
+    ul.notes li { margin-bottom: 4px; }
+    .pos { color: var(--green); } .neg { color: var(--red); }
+    @media (max-width: 640px) { .hero { grid-template-columns: 1fr; } .badge .s { font-size: 32px; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>QQQ / TQQQ / 現金 輪動</h1>
+    <span><a href="/2026/12/02/qqq-tqqq-regime/">策略說明</a> · <a href="/tools/">所有工具</a></span>
+  </header>
+
+  <div class="card">
+    <div class="presets" id="presets"></div>
+    <div class="muted" id="presetNote"></div>
+    <div class="custom" id="custom">
+      <div><label>距 52 週高跌幅 ≥ 此值出場 %</label><input type="number" id="c-ddOut" step="1" min="1" max="80"></div>
+      <div><label>回到此跌幅以內才進場 %</label><input type="number" id="c-ddIn" step="1" min="1" max="80"></div>
+      <div><label>波動 &lt; 此值換 TQQQ %（999 一律、0 不用）</label><input type="number" id="c-vIn" step="1" min="0" max="999"></div>
+      <div><label>持 TQQQ 時波動 &gt; 此值退回 QQQ %</label><input type="number" id="c-vOut" step="1" min="0" max="999"></div>
+      <div><label>波動 ≥ 此值轉現金 %（999 不用）</label><input type="number" id="c-v2" step="1" min="1" max="999"></div>
+      <div><label>確認天數</label><input type="number" id="c-confirm" step="1" min="1" max="20"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="hero">
+      <div class="badge" id="badge"><div class="t">今天應持有</div><div class="s" id="state">—</div><div class="t" id="stateDate"></div></div>
+      <div>
+        <div class="kv" id="kv"></div>
+        <div class="alert" id="alert" hidden></div>
+      </div>
+    </div>
+    <p class="muted" style="margin-top:12px" id="dataNote">載入資料中…</p>
+  </div>
+
+  <div class="card">
+    <h2>四種組合目前狀態</h2>
+    <div class="scroll"><table id="allTbl"></table></div>
+    <p class="muted" style="margin-top:6px">回測：NDX 1986 起合成 3 倍，訓練 1986~2018 / 驗證 2019~，扣單邊 0.1%，現金賺短期國庫券利率。</p>
+  </div>
+
+  <div class="card">
+    <h2>QQQ 價格與持有部位</h2>
+    <div class="row"><div class="seg" id="rangeSeg"></div></div>
+    <canvas id="priceChart" height="320"></canvas>
+    <div class="legend">
+      <span><i class="dot" style="background:rgba(42,157,92,.35)"></i>TQQQ</span>
+      <span><i class="dot" style="background:rgba(41,128,185,.25)"></i>QQQ</span>
+      <span><i class="dot" style="background:rgba(149,165,166,.3)"></i>現金</span>
+      <span><i class="dot" style="background:var(--red)"></i>出場線</span>
+      <span><i class="dot" style="background:var(--orange)"></i>重新進場線</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>最近換倉紀錄</h2>
+    <div class="scroll"><table id="swTbl"></table></div>
+    <p class="muted" style="margin-top:6px">日期為收盤訊號確定日，實際在下一個交易日收盤換倉。</p>
+  </div>
+
+  <div class="card">
+    <h2>回測：從某天開始照做</h2>
+    <div class="row">
+      <div><label>開始日期</label><input type="date" id="btFrom"></div>
+    </div>
+    <div class="scroll"><table id="btTbl"></table></div>
+    <canvas id="eqChart" height="260" style="margin-top:10px"></canvas>
+    <div class="legend" id="eqLegend"></div>
+    <p class="muted" style="margin-top:6px">QQQ / TQQQ 用還原股利價格；TQQQ 2010-02 前以 QQQ 3 倍合成。回測不代表未來。</p>
+  </div>
+
+  <div class="card">
+    <h2>每月定期投入試算</h2>
+    <div class="row">
+      <div><label>開始日期</label><input type="date" id="dcaFrom"></div>
+      <div><label>每月投入</label><input type="number" id="dcaAmt" value="1000" min="1" step="100"></div>
+    </div>
+    <div class="scroll"><table id="dcaTbl"></table></div>
+    <p class="muted" style="margin-top:6px">每月第一個交易日收盤投入、一到就依當時部位買入。</p>
+  </div>
+
+  <div class="card">
+    <h2>使用規則</h2>
+    <ul class="notes">
+      <li>每天美股收盤後看一次：「應持有」改變時，在<b>下一個交易日收盤前</b>換倉（回測假設）。</li>
+      <li>趨勢：收盤距 52 週最高收盤跌幅超過「出場」門檻 → 現金；回到「進場」門檻以內才重新持有。</li>
+      <li>槓桿：20 日年化波動低於門檻才持 TQQQ，波動升高退回 QQQ（低波動時 3 倍的耗損小、趨勢較穩）。</li>
+      <li>加倉：薪水一到就照當下部位買（等回檔、分批、等低波動回測都比較差）。</li>
+      <li>提領：需要用錢時才賣，不要預先賣出放緩衝金（策略在空頭已經會轉現金）。</li>
+      <li>資料：歷史收盤（yfinance）＋最近交易日取自幣安 QQQ 永續在美股收盤那一刻的價格（換算到 ETF，誤差約 0.1%）。重要決定前請以券商報價確認。</li>
+      <li>本頁為個人研究工具，不構成投資建議。槓桿 ETF 可能在短時間內大幅虧損。</li>
+    </ul>
+  </div>
+</div>
+
+<script src="qqq-tqqq-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = QqqCore;
+  const COLORS = { 3: '#2a9d5c', 1: '#2980b9', 0: '#95a5a6' };
+  const BG = { 3: 'rgba(42,157,92,.18)', 1: 'rgba(41,128,185,.12)', 0: 'rgba(149,165,166,.18)' };
+  const KEY = 'qqq-tqqq-regime';
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+  const ui = {
+    preset: C.PRESETS[saved.preset] || saved.preset === 'custom' ? saved.preset : 'balanced',
+    custom: Object.assign({ ddOut: 20, ddIn: 15, vIn: 18, vOut: 20, v2: 999, confirm: 1 }, saved.custom || {}),
+    range: saved.range || '3y',
+  };
+  let data = null;
+  const $ = (id) => document.getElementById(id);
+  const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
+  const num = (x, d = 2) => Number.isFinite(x) ? x.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : '—';
+  const signCls = (x) => x >= 0 ? 'pos' : 'neg';
+  const save = () => localStorage.setItem(KEY, JSON.stringify(ui));
+
+  function params() {
+    if (ui.preset !== 'custom') return C.PRESETS[ui.preset];
+    const c = {};
+    for (const k of Object.keys(ui.custom)) c[k] = Number(ui.custom[k]);
+    c.confirm = Math.max(1, Math.round(c.confirm || 1));
+    return c;
+  }
+
+  // ---------- 資料 ----------
+  async function fetchPerp(sinceDate) {
+    const out = [];
+    let start = Date.parse(sinceDate + 'T00:00:00Z') - 2 * 86400e3;   // 多抓 2 天作重疊換算
+    const now = Date.now();
+    for (let guard = 0; guard < 20 && start < now; guard++) {
+      const url = `https://fapi.binance.com/fapi/v1/klines?symbol=QQQUSDT&interval=1h&limit=1500&startTime=${start}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('幣安回應 ' + res.status);
+      const k = await res.json();
+      if (!Array.isArray(k) || !k.length) break;
+      out.push(...k);
+      start = Number(k[k.length - 1][0]) + 3600e3;
+      if (k.length < 1500) break;
+    }
+    return C.usCloses(out, now);
+  }
+
+  async function load() {
+    const base = await (await fetch('qqq-tqqq-data.json')).json();
+    const last = base.dates[base.dates.length - 1];
+    let note = `歷史資料至 ${last}`;
+    try {
+      const perp = await fetchPerp(last);
+      data = C.extend(base, perp);
+      note += data.extra ? `；之後 ${data.extra} 個交易日由幣安 QQQ 永續補上（換算比例 ${data.scale.toFixed(4)}）` : '；幣安沒有更新的收盤';
+    } catch (e) {
+      data = C.extend(base, []);
+      note += `；幣安補資料失敗（${e.message}），訊號可能不是最新`;
+    }
+    $('dataNote').textContent = note + `。最後收盤 ${data.dates[data.dates.length - 1]}：QQQ ${num(data.close[data.close.length - 1])}`;
+    const n = data.dates.length;
+    const ago = (y) => data.dates[Math.max(0, n - 1 - 252 * y)];
+    $('btFrom').value = saved.btFrom || ago(10);
+    $('dcaFrom').value = saved.dcaFrom || ago(10);
+    for (const id of ['btFrom', 'dcaFrom']) { $(id).min = data.dates[0]; $(id).max = data.dates[n - 1]; }
+    render();
+  }
+
+  // ---------- 介面 ----------
+  function buildControls() {
+    const box = $('presets');
+    const items = Object.entries(C.PRESETS).map(([k, p]) => [k, p.label]).concat([['custom', '自訂']]);
+    for (const [k, label] of items) {
+      const b = document.createElement('button');
+      b.textContent = label; b.dataset.k = k;
+      b.onclick = () => { ui.preset = k; save(); render(); };
+      box.appendChild(b);
+    }
+    for (const k of Object.keys(ui.custom)) {
+      const el = $('c-' + k);
+      el.value = ui.custom[k];
+      el.oninput = () => { if (el.value !== '' && Number.isFinite(Number(el.value))) { ui.custom[k] = Number(el.value); save(); render(); } };
+    }
+    const seg = $('rangeSeg');
+    for (const [k, label] of [['1y', '1 年'], ['3y', '3 年'], ['10y', '10 年'], ['all', '全部']]) {
+      const b = document.createElement('button');
+      b.textContent = label; b.dataset.k = k;
+      b.onclick = () => { ui.range = k; save(); render(); };
+      seg.appendChild(b);
+    }
+    for (const id of ['btFrom', 'dcaFrom', 'dcaAmt']) {
+      $(id).addEventListener('change', () => { saved[id] = $(id).value; ui[id] = $(id).value; save(); render(); });
+    }
+    let t; window.addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 150); });
+  }
+
+  function render() {
+    if (!data) return;
+    document.querySelectorAll('#presets button').forEach((b) => b.classList.toggle('on', b.dataset.k === ui.preset));
+    document.querySelectorAll('#rangeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.k === ui.range));
+    $('custom').classList.toggle('on', ui.preset === 'custom');
+    $('presetNote').textContent = ui.preset === 'custom' ? '自訂參數（儲存在這個瀏覽器）' : C.PRESETS[ui.preset].note;
+    const p = params();
+    const a = C.analyze(data, p);
+    renderHero(a, p);
+    renderAll();
+    renderPrice(a, p);
+    renderSwitches(a);
+    renderBacktest(a);
+    renderDca(a);
+  }
+
+  function renderHero(a, p) {
+    const n = data.dates.length - 1;
+    $('state').textContent = C.STATE_NAME[a.state];
+    $('badge').style.background = COLORS[a.state];
+    $('stateDate').textContent = `依 ${data.dates[n]} 收盤`;
+    const since = a.lastSwitch === null ? '—' : `${data.dates[a.lastSwitch]}（${n - a.lastSwitch} 個交易日前）`;
+    const vTxt = p.vIn >= 900 ? '一律 TQQQ' : p.vIn <= 0 ? '不用 TQQQ' : `< ${p.vIn}% 進 / > ${p.vOut}% 出`;
+    $('kv').innerHTML = [
+      ['距 52 週高', `${a.dd[n].toFixed(1)}%`, `出 −${p.ddOut}% / 進 −${p.ddIn}%`],
+      ['20 日年化波動', `${a.vol[n].toFixed(1)}%`, vTxt],
+      ['出場價（QQQ 收盤低於）', num(a.exitPrice), `52 週高 ${num(a.hi[n])}`],
+      ['目前部位起始', since, ''],
+    ].map(([k, v, s]) => `<div><span class="muted">${k}</span><b>${v}</b><span class="muted">${s}</span></div>`).join('');
+    const al = $('alert');
+    const msgs = [];
+    if (a.lastSwitch === n) msgs.push(`今天收盤訊號改為 <b>${C.STATE_NAME[a.state]}</b>，請在下一個交易日收盤前換倉。`);
+    else if (a.lastSwitch === n - 1) msgs.push(`昨天訊號改為 <b>${C.STATE_NAME[a.state]}</b>，回測假設在今天收盤換倉完成。`);
+    if (a.raw !== a.state) msgs.push(`原始訊號已是 ${C.STATE_NAME[a.raw]}（連續 ${a.rawStreak} 天，需 ${p.confirm} 天確認）。`);
+    al.hidden = !msgs.length;
+    al.innerHTML = msgs.join('<br>');
+  }
+
+  function renderAll() {
+    const n = data.dates.length - 1;
+    const rows = Object.entries(C.PRESETS).map(([k, p]) => {
+      const a = C.analyze(data, p);
+      const s = C.PRESET_STATS[k];
+      const since = a.lastSwitch === null ? '—' : data.dates[a.lastSwitch];
+      return `<tr><td><i class="dot" style="background:${COLORS[a.state]}"></i>${p.label}</td><td><b>${C.STATE_NAME[a.state]}</b></td>
+        <td>${since}</td><td>${s.train.map((x, i) => i === 1 ? x.toFixed(2) : x + '%').join(' / ')}</td>
+        <td>${s.valid.map((x, i) => i === 1 ? x.toFixed(2) : x + '%').join(' / ')}</td><td>${s.switches ?? '—'}</td></tr>`;
+    });
+    const q = C.PRESET_STATS.qqq;
+    rows.push(`<tr><td>QQQ 買進持有</td><td>QQQ</td><td>—</td><td>${q.train[0]}% / ${q.train[1]} / ${q.train[2]}%</td>
+      <td>${q.valid[0]}% / ${q.valid[1]} / ${q.valid[2]}%</td><td>0</td></tr>`);
+    $('allTbl').innerHTML = `<tr><th>組合</th><th>應持有</th><th>自從</th><th>訓練 年化 / Sharpe / 回撤</th><th>驗證 年化 / Sharpe / 回撤</th><th>換倉/年</th></tr>` + rows.join('');
+    void n;
+  }
+
+  function renderSwitches(a) {
+    const rows = a.sw.slice(-15).reverse().map((i) => {
+      const prev = a.st[i - 1];
+      return `<tr><td>${data.dates[i]}</td><td>${C.STATE_NAME[prev]} → <b style="color:${COLORS[a.st[i]]}">${C.STATE_NAME[a.st[i]]}</b></td>
+        <td>${num(data.close[i])}</td><td>${a.dd[i].toFixed(1)}%</td><td>${a.vol[i].toFixed(1)}%</td></tr>`;
+    });
+    $('swTbl').innerHTML = `<tr><th>訊號日</th><th>換倉</th><th>QQQ 收盤</th><th>距高</th><th>波動</th></tr>` +
+      (rows.join('') || '<tr><td colspan="5">沒有換倉</td></tr>');
+  }
+
+  function idxFrom(dateStr) {
+    const i = data.dates.findIndex((d) => d >= dateStr);
+    return i < 0 ? data.dates.length - 2 : Math.min(i, data.dates.length - 2);
+  }
+
+  function renderBacktest(a) {
+    const from = idxFrom($('btFrom').value);
+    const last = data.dates.length - 1;
+    // 從 from 當天以現金起算：策略在 from 收盤依當時狀態買進
+    const st = a.st.map((s, i) => (i < from ? 0 : s));
+    const series = [
+      ['策略', C.backtest(st, data.q, data.t, data.rf), '#c05b4d'],
+      ['QQQ 持有', C.seriesReturns(data.q), '#2980b9'],
+      ['TQQQ 持有', C.seriesReturns(data.t), '#2a9d5c'],
+    ];
+    const rows = series.map(([name, r]) => {
+      const s = C.stats(r, from, last);
+      return `<tr><td>${name}</td><td class="${signCls(s.total)}">${pct(s.total, 0)}</td><td>${pct(s.cagr)}</td>
+        <td>${s.sharpe.toFixed(2)}</td><td class="neg">${pct(s.mdd, 0)}</td></tr>`;
+    });
+    const nsw = a.sw.filter((i) => i > from).length;
+    const yrs = (last - from) / C.ANN;
+    $('btTbl').innerHTML = `<tr><th>${data.dates[from]} ~ ${data.dates[last]}</th><th>總報酬</th><th>年化</th><th>Sharpe</th><th>最大回撤</th></tr>` +
+      rows.join('') + `<tr><td class="muted">策略換倉</td><td colspan="4" class="muted">${nsw} 次（每年 ${(nsw / Math.max(yrs, 1e-9)).toFixed(1)} 次）</td></tr>`;
+    const lines = series.map(([name, r, col]) => ({ name, col, y: C.cumulate(r, from).slice(from) }));
+    drawLines($('eqChart'), data.dates.slice(from), lines, true);
+    $('eqLegend').innerHTML = lines.map((l) => `<span><i class="dot" style="background:${l.col}"></i>${l.name}</span>`).join('') + '<span>（對數座標）</span>';
+  }
+
+  function renderDca(a) {
+    const from = idxFrom($('dcaFrom').value);
+    const amt = Math.max(1, Number($('dcaAmt').value) || 1000);
+    const st = a.st.map((s, i) => (i < from ? 0 : s));
+    const series = [['策略', C.backtest(st, data.q, data.t, data.rf)], ['QQQ 持有', C.seriesReturns(data.q)],
+                    ['TQQQ 持有', C.seriesReturns(data.t)]];
+    const rows = series.map(([name, r]) => {
+      const d = C.dca(r, data.dates, from, amt);
+      return `<tr><td>${name}</td><td>${num(d.invested, 0)}</td><td>${num(d.value, 0)}</td>
+        <td class="${signCls(d.value - d.invested)}">${(d.value / d.invested).toFixed(2)} 倍</td></tr>`;
+    });
+    $('dcaTbl').innerHTML = `<tr><th>${data.dates[from]} 起</th><th>總投入</th><th>期末市值</th><th>市值 / 投入</th></tr>` + rows.join('');
+  }
+
+  // ---------- 畫圖 ----------
+  function setup(canvas) {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = Number(canvas.getAttribute('height'));
+    canvas.width = w * dpr; canvas.height = h * dpr; canvas.style.height = h + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = '11px Consolas, Monaco, Menlo, monospace';
+    return { ctx, w, h, L: 52, R: 10, T: 10, B: 22 };
+  }
+
+  function axes(g, dates, lo, hi, log) {
+    const { ctx, w, h, L, R, T, B } = g;
+    const fy = (v) => { const a = log ? Math.log(v) : v, b0 = log ? Math.log(lo) : lo, b1 = log ? Math.log(hi) : hi;
+      return T + (h - T - B) * (1 - (a - b0) / (b1 - b0)); };
+    const fx = (i) => L + (w - L - R) * (i / Math.max(dates.length - 1, 1));
+    ctx.strokeStyle = '#eee'; ctx.fillStyle = '#8a8a8a'; ctx.lineWidth = 1;
+    const ticks = [];
+    if (log) { for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++)
+      for (const m of [1, 2, 5]) { const v = m * 10 ** e; if (v >= lo && v <= hi) ticks.push(v); } }
+    if (ticks.length < 3) {
+      ticks.length = 0;
+      const raw = (hi - lo) / 4, mag = 10 ** Math.floor(Math.log10(raw));
+      const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw);
+      for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+    }
+    for (const v of ticks) { const y = fy(v); ctx.beginPath(); ctx.moveTo(L, y); ctx.lineTo(w - R, y); ctx.stroke();
+      ctx.fillText(v >= 100 ? v.toFixed(0) : v >= 1 ? v.toFixed(1) : v.toFixed(2), 4, y + 4); }
+    const key = (d) => (dates.length > 600 ? d.slice(0, 4) : d.slice(0, 7));
+    let lastX = -1e9;
+    for (let i = 1; i < dates.length; i++) {          // 只在年 / 月交界標示，太近就跳過
+      if (key(dates[i]) === key(dates[i - 1])) continue;
+      const x = fx(i);
+      if (x - lastX < 56 || x > w - R - 20) continue;
+      ctx.fillText(key(dates[i]), x - 14, h - 6);
+      ctx.beginPath(); ctx.moveTo(x, h - B); ctx.lineTo(x, h - B + 4); ctx.stroke();
+      lastX = x;
+    }
+    return { fx, fy };
+  }
+
+  function drawPath(ctx, xs, ys, col, width, dash) {
+    ctx.strokeStyle = col; ctx.lineWidth = width; ctx.setLineDash(dash || []);
+    ctx.beginPath(); let on = false;
+    for (let i = 0; i < xs.length; i++) {
+      if (!Number.isFinite(ys[i])) { on = false; continue; }
+      on ? ctx.lineTo(xs[i], ys[i]) : ctx.moveTo(xs[i], ys[i]); on = true;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  function renderPrice(a, p) {
+    const n = data.dates.length;
+    const span = { '1y': 252, '3y': 756, '10y': 2520, all: n }[ui.range] || 756;
+    const from = Math.max(0, n - span);
+    const dates = data.dates.slice(from), px = data.close.slice(from);
+    const exitL = a.hi.slice(from).map((h) => h * (1 - p.ddOut / 100));
+    const inL = a.hi.slice(from).map((h) => h * (1 - p.ddIn / 100));
+    const vals = px.concat(exitL.filter(Number.isFinite));
+    const lo = Math.min(...vals) * 0.97, hi = Math.max(...vals) * 1.03;
+    const g = setup($('priceChart'));
+    const { fx, fy } = axes(g, dates, lo, hi, ui.range === 'all' || ui.range === '10y');
+    const { ctx, h, T, B } = g;
+    for (let i = 0; i < dates.length; i++) {          // 背景：該日實際持有部位（lag1 後）
+      const held = from + i >= 2 ? a.st[from + i - 2] : 0;
+      ctx.fillStyle = BG[held];
+      ctx.fillRect(fx(i - 0.5), T, Math.max(fx(i + 0.5) - fx(i - 0.5), 1) + 0.5, h - T - B);
+    }
+    const xs = dates.map((_, i) => fx(i));
+    drawPath(ctx, xs, exitL.map(fy), '#c0392b', 1, [4, 3]);
+    if (p.ddIn !== p.ddOut) drawPath(ctx, xs, inL.map(fy), '#e67e22', 1, [2, 3]);
+    drawPath(ctx, xs, px.map(fy), '#34495e', 1.5);
+    for (const i of a.sw) {
+      if (i < from) continue;
+      ctx.fillStyle = COLORS[a.st[i]];
+      ctx.beginPath(); ctx.arc(fx(i - from), fy(data.close[i]), 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  function drawLines(canvas, dates, lines, log) {
+    const all = lines.flatMap((l) => l.y.filter((v) => Number.isFinite(v) && v > 0));
+    const lo = Math.min(...all) * 0.95, hi = Math.max(...all) * 1.05;
+    const g = setup(canvas);
+    const { fx, fy } = axes(g, dates, lo, hi, log);
+    const xs = dates.map((_, i) => fx(i));
+    for (const l of lines) drawPath(g.ctx, xs, l.y.map((v) => (v > 0 ? fy(v) : NaN)), l.col, 1.5);
+  }
+
+  buildControls();
+  load().catch((e) => { $('dataNote').textContent = '資料載入失敗：' + e.message; });
+})();
+</script>
+</body>
+</html>

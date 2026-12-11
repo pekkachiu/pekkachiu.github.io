@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NotchStatus — 把 Claude Code 的狀態放上 MacBook 瀏海 | PekkaChiu</title>
+  <meta name="description" content="同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 NotchStatus，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。">
+  <meta name="description" content="同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 NotchStatus，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="NotchStatus — 把 Claude Code 的狀態放上 MacBook 瀏海">
+<meta property="og:url" content="https://pekkachiu.github.io/2026/12/09/notchstatus/index.html">
+<meta property="og:site_name" content="PekkaChiu">
+<meta property="og:description" content="同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 NotchStatus，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://pekkachiu.github.io/images/notchstatus/demo-notch.gif">
+<meta property="og:image" content="https://pekkachiu.github.io/images/notchstatus/demo-pill.gif">
+<meta property="article:published_time" content="2026-12-09T03:41:42.000Z">
+<meta property="article:modified_time" content="2026-12-09T03:45:35.775Z">
+<meta property="article:author" content="PekkaChiu">
+<meta property="article:tag" content="Claude Code">
+<meta property="article:tag" content="Side Project">
+<meta property="article:tag" content="Swift">
+<meta property="article:tag" content="macOS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://pekkachiu.github.io/images/notchstatus/demo-notch.gif">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('blog-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/almanac.css">
+  <link rel="alternate" href="/atom.xml" title="PekkaChiu" type="application/atom+xml">
+  <link rel="icon" href="/favicon.ico">
+  <script src="/js/blog-ui.js"></script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-post">
+  <a class="skip-link" href="#main">跳到內容</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <header class="header">
+  <div class="header-inner">
+    <a class="site-title" href="/" rel="home">PekkaChiu</a>
+    <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="toggle">選單</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="主選單">
+      <ul class="main-menu">
+        
+          <li class="menu-item"><a href="/">首頁</a></li>
+        
+          <li class="menu-item"><a href="/archives/">檔案</a></li>
+        
+          <li class="menu-item"><a href="/tools/">工具</a></li>
+        
+          <li class="menu-item"><a href="/about/">關於</a></li>
+        
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main id="main" class="main">
+    
+<article class="post container" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-head">
+    <time class="post-date" datetime="2026-12-09T11:41:42+08:00" itemprop="datePublished">2026.12.09</time>
+    <h1 class="post-title" itemprop="headline">NotchStatus — 把 Claude Code 的狀態放上 MacBook 瀏海</h1>
+  </header>
+  <div class="post-block post-sheet">
+    <aside class="post-margin" aria-label="文章資訊">
+      <dl class="post-facts">
+        
+          <dt>分類</dt>
+          <dd><a href="/categories/Projects/">Projects</a> </dd>
+        
+        
+          <dt>標籤</dt>
+          <dd class="post-tags"><a href="/tags/Side-Project/">Side Project</a> <a href="/tags/Claude-Code/">Claude Code</a> <a href="/tags/macOS/">macOS</a> <a href="/tags/Swift/">Swift</a> </dd>
+        
+        
+      </dl>
+      
+        <details class="post-toc" open>
+          <summary>目錄</summary>
+          <ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E7%80%8F%E6%B5%B7%E4%B8%8A%E6%9C%83%E7%9C%8B%E5%88%B0%E4%BB%80%E9%BA%BC"><span class="nav-number">1.</span> <span class="nav-text">瀏海上會看到什麼</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E9%81%8B%E4%BD%9C%E6%96%B9%E5%BC%8F%EF%BC%9A%E5%8F%AA%E9%9D%A0%E4%B8%80%E5%80%8B%E8%B3%87%E6%96%99%E5%A4%BE%E6%BA%9D%E9%80%9A"><span class="nav-number">2.</span> <span class="nav-text">運作方式：只靠一個資料夾溝通</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B8%A9%E9%81%8E%E7%9A%84%E5%9D%91"><span class="nav-number">3.</span> <span class="nav-text">踩過的坑</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%AE%89%E8%A3%9D"><span class="nav-number">4.</span> <span class="nav-text">安裝</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%B7%B2%E7%9F%A5%E9%99%90%E5%88%B6"><span class="nav-number">5.</span> <span class="nav-text">已知限制</span></a></li></ol>
+        </details>
+      
+    </aside>
+    <div class="post-body" itemprop="articleBody">
+      <p>同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 <strong>NotchStatus</strong>，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。</p>
+<span id="more"></span>
+
+<p>原始碼：<a target="_blank" rel="noopener" href="https://github.com/pekkachiu/NotchStatus">github.com&#x2F;pekkachiu&#x2F;NotchStatus</a>（MIT，macOS 14 以上）</p>
+<p><img src="/images/notchstatus/demo-notch.gif" alt="NotchStatus 示範：處理中、等你確認、完成，以及滑鼠移上去時的 session 清單"></p>
+<h2 id="瀏海上會看到什麼"><a href="#瀏海上會看到什麼" class="headerlink" title="瀏海上會看到什麼"></a>瀏海上會看到什麼</h2><p>瀏海左邊住著一隻焦糖色的像素小老鼠，用動作告訴你目前的狀態：</p>
+<table>
+<thead>
+<tr>
+<th>狀態</th>
+<th>瀏海上的樣子</th>
+<th>什麼時候</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>處理中</td>
+<td>老鼠在走路，右邊是專案名</td>
+<td>Claude 正在思考或執行工具</td>
+</tr>
+<tr>
+<td>等你確認</td>
+<td>瀏海往下展開「等你確認 · 專案名」並常駐，老鼠每隔一陣子跳一下</td>
+<td>Claude 在等你授權或回答</td>
+</tr>
+<tr>
+<td>完成</td>
+<td>展開「完成 · 專案名」3 秒，老鼠蹲下、大跳迸出火花，再收起</td>
+<td>這一輪跑完了</td>
+</tr>
+<tr>
+<td>閒置</td>
+<td>老鼠閉眼睡覺，旁邊飄著 Z</td>
+<td>跑完之後在等下一個指令</td>
+</tr>
+</tbody></table>
+<p>幾個用起來順手的細節：</p>
+<ul>
+<li><strong>多個 session</strong>：瀏海只顯示最急的那個，優先序是 等你確認 &gt; 處理中 &gt; 跑完了，同一級取最新觸發的。</li>
+<li><strong>滑鼠移上去</strong>：展開列出所有 session 的狀態。</li>
+<li><strong>沒有瀏海的螢幕</strong>：合上 MacBook 只接外接螢幕時，改成選單列下方的黑色浮動膠囊。</li>
+<li><strong>開機自動啟動</strong>、沒有 Dock 圖示、不搶焦點，全螢幕 App 上也看得到。</li>
+<li>畫面文字跟著 macOS 語言：繁體中文顯示中文，其他語言顯示英文。</li>
+</ul>
+<p><img src="/images/notchstatus/demo-pill.gif" alt="沒有瀏海時改用浮動膠囊"></p>
+<h2 id="運作方式：只靠一個資料夾溝通"><a href="#運作方式：只靠一個資料夾溝通" class="headerlink" title="運作方式：只靠一個資料夾溝通"></a>運作方式：只靠一個資料夾溝通</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Claude Code hooks ──寫檔──▶ ~/.claude/notch/state/&lt;session_id&gt;.json ──FSEvents──▶ NotchStatus.app</span><br></pre></td></tr></table></figure>
+
+<ol>
+<li>Claude Code 的 <a target="_blank" rel="noopener" href="https://code.claude.com/docs/en/hooks">hooks</a> 在事件發生時執行一支 shell 腳本，把該 session 的狀態寫成一個 JSON 檔，例如 <code>{&quot;state&quot;: &quot;waiting&quot;, &quot;project&quot;: &quot;blog&quot;, &quot;ts&quot;: 1765263600, &quot;pid&quot;: 12345}</code>。</li>
+<li>App 用 FSEvents 監看這個資料夾，聚合所有 session 後畫到瀏海上。</li>
+</ol>
+<p>兩邊沒有任何連線，只透過檔案耦合，所以可以各自測試：hook 端 <code>cat</code> 檔案就能驗證；App 端手動 <code>echo</code> 一個 JSON 進去，就能看到瀏海變化，完全不用開 Claude。腳本先寫 <code>.tmp</code> 再 <code>mv</code>，App 不會讀到寫一半的檔案。</p>
+<p>Hook 事件和狀態的對應：</p>
+<table>
+<thead>
+<tr>
+<th>Hook 事件</th>
+<th>寫入的狀態</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>UserPromptSubmit</code>、<code>PostToolUse</code>、<code>PostToolUseFailure</code></td>
+<td><code>working</code></td>
+</tr>
+<tr>
+<td><code>Notification</code>（<code>permission_prompt</code>、<code>agent_needs_input</code>）</td>
+<td><code>waiting</code></td>
+</tr>
+<tr>
+<td><code>Notification</code>（<code>idle_prompt</code>）</td>
+<td><code>idle</code></td>
+</tr>
+<tr>
+<td><code>Stop</code></td>
+<td><code>done</code></td>
+</tr>
+<tr>
+<td><code>SessionEnd</code></td>
+<td>刪除狀態檔</td>
+</tr>
+</tbody></table>
+<p><code>PostToolUse</code> 看起來多餘，其實是必要的：你按下允許之後，Claude 會繼續工作，但沒有任何事件說「不再等待了」。少了它，瀏海會一直卡在「等你確認」直到這一輪結束。</p>
+<h2 id="踩過的坑"><a href="#踩過的坑" class="headerlink" title="踩過的坑"></a>踩過的坑</h2><p><strong><code>Stop</code> hook 一定要 <code>exit 0</code>。</strong> <code>Stop</code> hook 回傳 exit code 2 會阻止 Claude 停下來，變成無限循環。所以腳本最後一行固定是 <code>exit 0</code>，而且不能被「優化」掉。</p>
+<p><strong><code>idle_prompt</code> 不可靠。</strong> 實測有時在完成後 60 秒觸發，有時閒置更久也不觸發。所以「跑完了」的睡覺狀態不靠它，而是由 App 在「完成」展開 3 秒收起後，直接顯示成睡著。</p>
+<p><strong>直接關掉終端機不會觸發 <code>SessionEnd</code>。</strong> 狀態檔會殘留，瀏海永遠顯示一個已經不存在的 session。解法是 hook 往上找名為 <code>claude</code> 的祖先行程，把 pid 寫進檔案；App 每 10 秒重讀一次，pid 已經結束的檔案就刪掉。背景 session 的行程名稱是 <code>claude bg-spare</code>，一開始比對整個名稱，結果記到一直活著的 daemon，檔案永遠清不掉——後來改成只看名稱第一段。</p>
+<p><strong>瀏海很小。</strong> compact 狀態的內容區實測只有 16pt 高，老鼠 18pt 已經略為超出；展開時內容緊貼瀏海下緣，往上跳會被實體瀏海遮住，所以老鼠在自己的框上方預留空間，跳躍發生在框內。</p>
+<p><strong>沒有瀏海的螢幕不能用 DynamicNotchKit。</strong> 它在沒有瀏海的螢幕上是 floating 樣式，不支援 compact，而且是系統 popover 材質，淺色模式下白字看不清楚。所以浮動膠囊是自己畫的 <code>NSPanel</code>，hover 清單也在同一個視窗裡完成，避免兩個視窗交接 hover 時閃爍。</p>
+<p><strong>只有 Command Line Tools、沒有完整 Xcode。</strong> CLT 沒有 SwiftUI 巨集插件（<code>@Entry</code>、<code>#Preview</code> 不能編譯），也沒有 XCTest。所以瀏海視窗的基礎 <a target="_blank" rel="noopener" href="https://github.com/MrKai77/DynamicNotchKit">DynamicNotchKit</a> 放了一份修改版在 repo 裡，測試改用 Swift Testing，再用一支 <code>test.sh</code> 補上 framework 路徑。</p>
+<h2 id="安裝"><a href="#安裝" class="headerlink" title="安裝"></a>安裝</h2><p>需要 macOS 14 以上、Xcode Command Line Tools（<code>xcode-select --install</code>）和 <code>jq</code>。完整步驟在 <a target="_blank" rel="noopener" href="https://github.com/pekkachiu/NotchStatus/blob/main/docs/README.zh-TW.md">README</a>，大致是三步：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/pekkachiu/NotchStatus.git</span><br><span class="line"><span class="built_in">cd</span> NotchStatus</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. hook 腳本連到 ~/.claude/notch/</span></span><br><span class="line"><span class="built_in">mkdir</span> -p ~/.claude/notch</span><br><span class="line"><span class="built_in">ln</span> -sf <span class="string">&quot;<span class="variable">$PWD</span>/hooks/state.sh&quot;</span> ~/.claude/notch/state.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 把 hooks 附加進 ~/.claude/settings.json（用 README 的 jq 指令）</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 建置並安裝 App</span></span><br><span class="line"><span class="built_in">cd</span> NotchStatus &amp;&amp; ./build.sh --install</span><br></pre></td></tr></table></figure>
+
+<p>新開的 Claude Code session 就會套用，之後不用管它，照常工作就好。</p>
+<h2 id="已知限制"><a href="#已知限制" class="headerlink" title="已知限制"></a>已知限制</h2><ul>
+<li>瀏海一次只顯示一個 session；另一個還在處理時，看不到剛完成那個的「完成」提示（滑鼠移上去的清單看得到）。</li>
+<li><code>Notification</code> hook 有時比 <code>Stop</code> 晚 1–2 秒觸發，狀態可能短暫落後。</li>
+<li>沒有選單可以結束 App，要用 <code>pkill -x NotchStatus</code>。</li>
+</ul>
+<p>NotchStatus 是個人專案，與 Anthropic 無關，也未經其認可。</p>
+
+    </div>
+  </div>
+  <nav class="post-nav" aria-label="上一篇與下一篇">
+    
+      <a class="post-nav-item post-nav-prev" href="/2026/12/11/btc-etf-flow-regime/" rel="prev"><span class="post-nav-label">較新</span><span class="post-nav-title">跟著 ETF 資金走 — 用比特幣現貨 ETF 申贖決定做多、做空還是空手</span></a>
+    
+    
+      <a class="post-nav-item post-nav-next" href="/2026/12/02/qqq-tqqq-regime/" rel="next"><span class="post-nav-label">較舊</span><span class="post-nav-title">QQQ / TQQQ / 現金 輪動 — 用距高點與波動決定要不要開槓桿</span></a>
+    
+  </nav>
+</article>
+
+  </main>
+  <footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-mark">PekkaChiu</p>
+    <ul class="footer-links">
+      
+        <li><a href="/">首頁</a></li>
+      
+        <li><a href="/archives/">檔案</a></li>
+      
+        <li><a href="/tools/">工具</a></li>
+      
+        <li><a href="/about/">關於</a></li>
+      
+    </ul>
+    <p class="footer-note">&copy; PekkaChiu，2025 年開始寫，以 <a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a> 製作。</p>
+  </div>
+</footer>
+
+  <button class="back-to-top" type="button" aria-label="回到頂部" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <script src="/js/almanac.js" defer></script>
+</body>
+</html>

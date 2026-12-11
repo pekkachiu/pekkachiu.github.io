@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <author>
+    <name>PekkaChiu</name>
+  </author>
+  <generator uri="https://hexo.io/">Hexo</generator>
+  <id>https://pekkachiu.github.io/</id>
+  <link href="https://pekkachiu.github.io/" rel="alternate"/>
+  <link href="https://pekkachiu.github.io/atom.xml" rel="self"/>
+  <rights>All rights reserved 2026, PekkaChiu</rights>
+  <title>PekkaChiu</title>
+  <updated>2026-12-11T14:24:40.825Z</updated>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Trading" scheme="https://pekkachiu.github.io/categories/Trading/"/>
+    <category term="BTC" scheme="https://pekkachiu.github.io/tags/BTC/"/>
+    <category term="ETF" scheme="https://pekkachiu.github.io/tags/ETF/"/>
+    <category term="回測" scheme="https://pekkachiu.github.io/tags/%E5%9B%9E%E6%B8%AC/"/>
+    <content>
+      <![CDATA[<p>2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：<strong>這些錢最近是持續流進來，還是持續流出去</strong>。流入就做多，流出就做空，看不清楚就空手。</p><span id="more"></span><hr><h2 id="想法"><a href="#想法" class="headerlink" title="想法"></a>想法</h2><p>ETF 的申購和贖回，是退休基金、投顧、企業財務這類資金真正買進或賣出比特幣。這群人不會因為一根 K 線就改變主意，資金方向一旦形成，通常會持續好幾週。而且資料是公開的，每天收盤後各家 ETF 都會公布。</p><p>所以策略不看任何技術指標，只問：</p><ol><li>最近一段時間 ETF 累積是淨流入還是淨流出？</li><li>換幾種不同長度的時間去看，答案是不是都一樣？</li></ol><p>方向明確才進場，不明確就空手；方向消失就平倉。</p><blockquote><p>具體的判斷規則、參數與交易設定不公開。</p></blockquote><h2 id="怎麼避免偷看未來"><a href="#怎麼避免偷看未來" class="headerlink" title="怎麼避免偷看未來"></a>怎麼避免偷看未來</h2><p>只在資料<strong>正式公布之後</strong>才使用，回測還刻意再保守地延後一段時間。資料源壞掉、太久沒更新時一律空手。</p><h2 id="回測結果"><a href="#回測結果" class="headerlink" title="回測結果"></a>回測結果</h2><p>用 freqtrade 回測，扣手續費與資金費率，使用槓桿。<strong>2024-02 ~ 2025-06 是訓練期</strong>（所有設計決定都在這段做），<strong>2025-07 之後只拿來驗證</strong>，看過驗證結果後沒有再改任何參數。</p><table><thead><tr><th>期間</th><th>策略報酬</th><th>最大回撤</th><th>Sharpe</th><th>同期 BTC 持有</th></tr></thead><tbody><tr><td>訓練 2024-02-15 ~ 2025-06-30</td><td>+234%</td><td>24%</td><td>1.45</td><td>+102%（回撤 32%）</td></tr><tr><td>驗證 2025-07-01 ~ 2026-12-11</td><td>+323%</td><td>33%</td><td>1.21</td><td>−56%（回撤 67%）</td></tr><tr><td>全期</td><td>+1326%</td><td>34%</td><td>1.34</td><td>−11%</td></tr></tbody></table><ul><li>51 筆交易，勝率不到一半。賺錢靠少數抱住整段趨勢的單子，不靠勝率。</li><li>2025 下半年到 2026 年 BTC 從高點腰斬，驗證期 17 筆多單合計只有 +3%，13 筆空單合計 +300%。換句話說，<strong>這套策略的價值在於能跟著資金一起轉空</strong>；只做多的話，驗證期會差很多。</li><li>上表的回撤只算已平倉的結果，持倉中的浮動回撤更深。</li></ul><h2 id="試過但沒有用的改良"><a href="#試過但沒有用的改良" class="headerlink" title="試過但沒有用的改良"></a>試過但沒有用的改良</h2><p>在訓練期試了很多改良，最後都沒採用，因為驗證期全部不如原版：</p><ul><li><strong>短線進出場</strong>（技術指標、緊停損）：被雜訊洗掉，比直接跟著資金方向持倉差。</li><li><strong>只挑一個「最佳」時間長度</strong>：換一段時間就失靈，改用多個長度一起看比較穩。</li><li><strong>49 種訊號變體</strong>（趨勢斜率、加權、強度門檻、多數決、用 MSTR &#x2F; COIN 股價確認）：訓練期勝過原版的，驗證期全部輸。</li><li><strong>移動停利</strong>：訓練期很好看，驗證期反而變差。</li><li><strong>機器學習信心值</strong>、<strong>加 ETH</strong>、<strong>加大槓桿</strong>：沒有提升 Sharpe，只放大回撤。</li></ul><h2 id="要注意的風險"><a href="#要注意的風險" class="headerlink" title="要注意的風險"></a>要注意的風險</h2><ul><li><strong>樣本很短</strong>：現貨 ETF 2024 年才上市，回測不到 3 年、51 筆交易。我自己規劃時把 Sharpe 打折到 1.0 左右看待。</li><li><strong>資料延遲</strong>：回測假設資料在固定時間前公布。如果實際公布晚了一天以上，報酬會明顯縮水。</li><li><strong>單一訊號</strong>：所有部位都押在同一個資訊來源。如果 ETF 資金流不再領先價格，策略就會失效。</li><li><strong>槓桿與回撤</strong>：使用槓桿時，回撤 30 ~ 40% 是正常範圍。不要放超過自己能承受腰斬的資金。</li></ul><hr><p>本文是個人研究紀錄，不構成投資建議。合約交易可能在短時間內大幅虧損。</p>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/12/11/btc-etf-flow-regime/</id>
+    <link href="https://pekkachiu.github.io/2026/12/11/btc-etf-flow-regime/"/>
+    <published>2026-12-11T13:30:00.000Z</published>
+    <summary>
+      <![CDATA[<p>2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：<strong>這些錢最近是持續流進來，還是持續流出去</strong>。流入就做多，流出就做空，看不清楚就空手。</p>]]>
+    </summary>
+    <title>跟著 ETF 資金走 — 用比特幣現貨 ETF 申贖決定做多、做空還是空手</title>
+    <updated>2026-12-11T14:24:40.825Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Projects" scheme="https://pekkachiu.github.io/categories/Projects/"/>
+    <category term="Side Project" scheme="https://pekkachiu.github.io/tags/Side-Project/"/>
+    <category term="Claude Code" scheme="https://pekkachiu.github.io/tags/Claude-Code/"/>
+    <category term="macOS" scheme="https://pekkachiu.github.io/tags/macOS/"/>
+    <category term="Swift" scheme="https://pekkachiu.github.io/tags/Swift/"/>
+    <content>
+      <![CDATA[<p>同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 <strong>NotchStatus</strong>，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。</p><span id="more"></span><p>原始碼：<a href="https://github.com/pekkachiu/NotchStatus">github.com&#x2F;pekkachiu&#x2F;NotchStatus</a>（MIT，macOS 14 以上）</p><p><img src="/images/notchstatus/demo-notch.gif" alt="NotchStatus 示範：處理中、等你確認、完成，以及滑鼠移上去時的 session 清單"></p><h2 id="瀏海上會看到什麼"><a href="#瀏海上會看到什麼" class="headerlink" title="瀏海上會看到什麼"></a>瀏海上會看到什麼</h2><p>瀏海左邊住著一隻焦糖色的像素小老鼠，用動作告訴你目前的狀態：</p><table><thead><tr><th>狀態</th><th>瀏海上的樣子</th><th>什麼時候</th></tr></thead><tbody><tr><td>處理中</td><td>老鼠在走路，右邊是專案名</td><td>Claude 正在思考或執行工具</td></tr><tr><td>等你確認</td><td>瀏海往下展開「等你確認 · 專案名」並常駐，老鼠每隔一陣子跳一下</td><td>Claude 在等你授權或回答</td></tr><tr><td>完成</td><td>展開「完成 · 專案名」3 秒，老鼠蹲下、大跳迸出火花，再收起</td><td>這一輪跑完了</td></tr><tr><td>閒置</td><td>老鼠閉眼睡覺，旁邊飄著 Z</td><td>跑完之後在等下一個指令</td></tr></tbody></table><p>幾個用起來順手的細節：</p><ul><li><strong>多個 session</strong>：瀏海只顯示最急的那個，優先序是 等你確認 &gt; 處理中 &gt; 跑完了，同一級取最新觸發的。</li><li><strong>滑鼠移上去</strong>：展開列出所有 session 的狀態。</li><li><strong>沒有瀏海的螢幕</strong>：合上 MacBook 只接外接螢幕時，改成選單列下方的黑色浮動膠囊。</li><li><strong>開機自動啟動</strong>、沒有 Dock 圖示、不搶焦點，全螢幕 App 上也看得到。</li><li>畫面文字跟著 macOS 語言：繁體中文顯示中文，其他語言顯示英文。</li></ul><p><img src="/images/notchstatus/demo-pill.gif" alt="沒有瀏海時改用浮動膠囊"></p><h2 id="運作方式：只靠一個資料夾溝通"><a href="#運作方式：只靠一個資料夾溝通" class="headerlink" title="運作方式：只靠一個資料夾溝通"></a>運作方式：只靠一個資料夾溝通</h2><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Claude Code hooks ──寫檔──▶ ~/.claude/notch/state/&lt;session_id&gt;.json ──FSEvents──▶ NotchStatus.app</span><br></pre></td></tr></table></figure><ol><li>Claude Code 的 <a href="https://code.claude.com/docs/en/hooks">hooks</a> 在事件發生時執行一支 shell 腳本，把該 session 的狀態寫成一個 JSON 檔，例如 <code>{&quot;state&quot;: &quot;waiting&quot;, &quot;project&quot;: &quot;blog&quot;, &quot;ts&quot;: 1765263600, &quot;pid&quot;: 12345}</code>。</li><li>App 用 FSEvents 監看這個資料夾，聚合所有 session 後畫到瀏海上。</li></ol><p>兩邊沒有任何連線，只透過檔案耦合，所以可以各自測試：hook 端 <code>cat</code> 檔案就能驗證；App 端手動 <code>echo</code> 一個 JSON 進去，就能看到瀏海變化，完全不用開 Claude。腳本先寫 <code>.tmp</code> 再 <code>mv</code>，App 不會讀到寫一半的檔案。</p><p>Hook 事件和狀態的對應：</p><table><thead><tr><th>Hook 事件</th><th>寫入的狀態</th></tr></thead><tbody><tr><td><code>UserPromptSubmit</code>、<code>PostToolUse</code>、<code>PostToolUseFailure</code></td><td><code>working</code></td></tr><tr><td><code>Notification</code>（<code>permission_prompt</code>、<code>agent_needs_input</code>）</td><td><code>waiting</code></td></tr><tr><td><code>Notification</code>（<code>idle_prompt</code>）</td><td><code>idle</code></td></tr><tr><td><code>Stop</code></td><td><code>done</code></td></tr><tr><td><code>SessionEnd</code></td><td>刪除狀態檔</td></tr></tbody></table><p><code>PostToolUse</code> 看起來多餘，其實是必要的：你按下允許之後，Claude 會繼續工作，但沒有任何事件說「不再等待了」。少了它，瀏海會一直卡在「等你確認」直到這一輪結束。</p><h2 id="踩過的坑"><a href="#踩過的坑" class="headerlink" title="踩過的坑"></a>踩過的坑</h2><p><strong><code>Stop</code> hook 一定要 <code>exit 0</code>。</strong> <code>Stop</code> hook 回傳 exit code 2 會阻止 Claude 停下來，變成無限循環。所以腳本最後一行固定是 <code>exit 0</code>，而且不能被「優化」掉。</p><p><strong><code>idle_prompt</code> 不可靠。</strong> 實測有時在完成後 60 秒觸發，有時閒置更久也不觸發。所以「跑完了」的睡覺狀態不靠它，而是由 App 在「完成」展開 3 秒收起後，直接顯示成睡著。</p><p><strong>直接關掉終端機不會觸發 <code>SessionEnd</code>。</strong> 狀態檔會殘留，瀏海永遠顯示一個已經不存在的 session。解法是 hook 往上找名為 <code>claude</code> 的祖先行程，把 pid 寫進檔案；App 每 10 秒重讀一次，pid 已經結束的檔案就刪掉。背景 session 的行程名稱是 <code>claude bg-spare</code>，一開始比對整個名稱，結果記到一直活著的 daemon，檔案永遠清不掉——後來改成只看名稱第一段。</p><p><strong>瀏海很小。</strong> compact 狀態的內容區實測只有 16pt 高，老鼠 18pt 已經略為超出；展開時內容緊貼瀏海下緣，往上跳會被實體瀏海遮住，所以老鼠在自己的框上方預留空間，跳躍發生在框內。</p><p><strong>沒有瀏海的螢幕不能用 DynamicNotchKit。</strong> 它在沒有瀏海的螢幕上是 floating 樣式，不支援 compact，而且是系統 popover 材質，淺色模式下白字看不清楚。所以浮動膠囊是自己畫的 <code>NSPanel</code>，hover 清單也在同一個視窗裡完成，避免兩個視窗交接 hover 時閃爍。</p><p><strong>只有 Command Line Tools、沒有完整 Xcode。</strong> CLT 沒有 SwiftUI 巨集插件（<code>@Entry</code>、<code>#Preview</code> 不能編譯），也沒有 XCTest。所以瀏海視窗的基礎 <a href="https://github.com/MrKai77/DynamicNotchKit">DynamicNotchKit</a> 放了一份修改版在 repo 裡，測試改用 Swift Testing，再用一支 <code>test.sh</code> 補上 framework 路徑。</p><h2 id="安裝"><a href="#安裝" class="headerlink" title="安裝"></a>安裝</h2><p>需要 macOS 14 以上、Xcode Command Line Tools（<code>xcode-select --install</code>）和 <code>jq</code>。完整步驟在 <a href="https://github.com/pekkachiu/NotchStatus/blob/main/docs/README.zh-TW.md">README</a>，大致是三步：</p><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">git <span class="built_in">clone</span> https://github.com/pekkachiu/NotchStatus.git</span><br><span class="line"><span class="built_in">cd</span> NotchStatus</span><br><span class="line"></span><br><span class="line"><span class="comment"># 1. hook 腳本連到 ~/.claude/notch/</span></span><br><span class="line"><span class="built_in">mkdir</span> -p ~/.claude/notch</span><br><span class="line"><span class="built_in">ln</span> -sf <span class="string">&quot;<span class="variable">$PWD</span>/hooks/state.sh&quot;</span> ~/.claude/notch/state.sh</span><br><span class="line"></span><br><span class="line"><span class="comment"># 2. 把 hooks 附加進 ~/.claude/settings.json（用 README 的 jq 指令）</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 3. 建置並安裝 App</span></span><br><span class="line"><span class="built_in">cd</span> NotchStatus &amp;&amp; ./build.sh --install</span><br></pre></td></tr></table></figure><p>新開的 Claude Code session 就會套用，之後不用管它，照常工作就好。</p><h2 id="已知限制"><a href="#已知限制" class="headerlink" title="已知限制"></a>已知限制</h2><ul><li>瀏海一次只顯示一個 session；另一個還在處理時，看不到剛完成那個的「完成」提示（滑鼠移上去的清單看得到）。</li><li><code>Notification</code> hook 有時比 <code>Stop</code> 晚 1–2 秒觸發，狀態可能短暫落後。</li><li>沒有選單可以結束 App，要用 <code>pkill -x NotchStatus</code>。</li></ul><p>NotchStatus 是個人專案，與 Anthropic 無關，也未經其認可。</p>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/12/09/notchstatus/</id>
+    <link href="https://pekkachiu.github.io/2026/12/09/notchstatus/"/>
+    <published>2026-12-09T03:41:42.000Z</published>
+    <summary>
+      <![CDATA[<p>同時開好幾個 Claude Code 跑任務時，最常發生的事是：切去看別的東西，回來才發現它十分鐘前就停下來在等我按「允許」。所以我做了 <strong>NotchStatus</strong>，把每個 session 的狀態直接畫在 MacBook 的瀏海上——不用盯著終端機，也知道 Claude 在忙、在等我，還是已經做完。</p>]]>
+    </summary>
+    <title>NotchStatus — 把 Claude Code 的狀態放上 MacBook 瀏海</title>
+    <updated>2026-12-09T03:45:35.775Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Trading" scheme="https://pekkachiu.github.io/categories/Trading/"/>
+    <category term="回測" scheme="https://pekkachiu.github.io/tags/%E5%9B%9E%E6%B8%AC/"/>
+    <category term="交易工具" scheme="https://pekkachiu.github.io/tags/%E4%BA%A4%E6%98%93%E5%B7%A5%E5%85%B7/"/>
+    <category term="QQQ" scheme="https://pekkachiu.github.io/tags/QQQ/"/>
+    <category term="TQQQ" scheme="https://pekkachiu.github.io/tags/TQQQ/"/>
+    <content>
+      <![CDATA[<p>長期持有 QQQ 會遇到 2000 年 −83% 那種回撤；直接抱 TQQQ 更慘。這個工具用兩個很簡單的指標，每天收盤判斷該持有 <strong>TQQQ、QQQ 還是現金</strong>。</p><span id="more"></span><p>👉 <a href="/tools/qqq-tqqq-regime.html">直接打開工具</a></p><hr><h2 id="規則"><a href="#規則" class="headerlink" title="規則"></a>規則</h2><p>每天美股收盤後看一次，訊號改變就在<strong>下一個交易日收盤</strong>換倉：</p><ol><li><strong>趨勢</strong>：QQQ 收盤距 52 週最高收盤跌幅超過「出場」門檻 → 全部換現金；回到「進場」門檻以內才重新持有。</li><li><strong>槓桿</strong>：20 日年化波動低於門檻才持 TQQQ，波動升高退回 QQQ。</li><li>部分組合要求新訊號連續 N 天相同才切換（確認天數），減少來回洗。</li></ol><p>為什麼低波動才開 3 倍？槓桿 ETF 每天再平衡，耗損約是 3σ²；波動有延續性，低波動通常伴隨穩定上漲，這時 3 倍的期望報酬最高。波動放大時同樣的 3 倍會被來回震盪吃掉，退回 1 倍比較划算。</p><h2 id="四種預設組合"><a href="#四種預設組合" class="headerlink" title="四種預設組合"></a>四種預設組合</h2><p>回測用 NASDAQ-100 指數從 1986 年合成 3 倍（扣借款成本與費用），訓練期 1986 ~ 2018 挑參數、2019 之後只驗證；單邊成本 0.1%，現金賺短期國庫券利率。</p><table><thead><tr><th>組合</th><th>規則</th><th>訓練 年化 &#x2F; Sharpe &#x2F; 最大回撤</th><th>驗證 年化 &#x2F; Sharpe &#x2F; 最大回撤</th><th>換倉 &#x2F; 年</th></tr></thead><tbody><tr><td>最高報酬</td><td>距高 20%、一律 TQQQ、確認 3 天</td><td>26.1% &#x2F; 0.69 &#x2F; −87%</td><td>37.0% &#x2F; 0.82 &#x2F; −68%</td><td>0.8</td></tr><tr><td>報酬優先</td><td>距高 15%、波動 &lt; 30% → TQQQ、確認 3 天</td><td>24.7% &#x2F; 0.70 &#x2F; −80%</td><td>30.1% &#x2F; 0.77 &#x2F; −58%</td><td>2.7</td></tr><tr><td>平衡</td><td>距高 −20% 出 &#x2F; −15% 進、波動 18% 進 &#x2F; 20% 出</td><td>21.4% &#x2F; 0.71 &#x2F; −59%</td><td>27.1% &#x2F; 0.81 &#x2F; −43%</td><td>4.4</td></tr><tr><td>1 倍穩健</td><td>距高 15%、只持 QQQ</td><td>14.4% &#x2F; 0.82 &#x2F; −35%</td><td>15.1% &#x2F; 0.84 &#x2F; −25%</td><td>—</td></tr><tr><td>QQQ 買進持有</td><td></td><td>12.8% &#x2F; 0.59 &#x2F; −83%</td><td>21.2% &#x2F; 0.91 &#x2F; −35%</td><td>0</td></tr></tbody></table><p>幾個重點：</p><ul><li><strong>3 倍只放大報酬與回撤，Sharpe 沒有變好</strong>。風險調整後最好的是「1 倍穩健」。</li><li>「平衡」的波動門檻有遲滯（18% 才進、20% 才出），舊版沒有遲滯時每年要換 9 次。</li><li>下跌時改持 SQQQ 回測全面最差，所以下跌一律持現金。</li><li>逐年重選參數的前進式測試，1996 ~ 2018 年化 13.0% vs QQQ 11.5%，2019 起 26.0% vs 21.2%，Sharpe 都沒有勝過 QQQ。這是「拿回撤換報酬」的工具，不是穩定的超額報酬。</li></ul><h2 id="工具功能"><a href="#工具功能" class="headerlink" title="工具功能"></a>工具功能</h2><ul><li><strong>今天應持有</strong>：依最後一個收盤算出的部位、目前部位從哪天開始、距 52 週高與 20 日波動、QQQ 跌破多少會出場。訊號剛改變或還在確認中會有提示。</li><li><strong>四種組合目前狀態</strong>：一次看所有組合現在持有什麼。</li><li><strong>價格圖</strong>：背景顏色是當天實際持有的部位，紅線是出場線、橘線是重新進場線。</li><li><strong>換倉紀錄</strong>、<strong>從任一天開始的回測</strong>、<strong>每月定期投入試算</strong>（和 QQQ、TQQQ 持有比較）。</li><li>自訂參數與選擇會存在瀏覽器（localStorage），不會上傳。</li></ul><h2 id="資料怎麼來"><a href="#資料怎麼來" class="headerlink" title="資料怎麼來"></a>資料怎麼來</h2><p>歷史收盤（1999 起）是部署時從 yfinance 匯出的靜態檔；之後的交易日，網頁打開時直接向幣安 QQQ 永續合約的公開 API 抓 1 小時 K 線，取美股收盤（紐約 16:00）那一刻的價格，再用重疊日換算到 ETF 價格，誤差約 0.1%，不影響訊號。重要決定前請用券商報價確認。</p><h2 id="加倉與提領"><a href="#加倉與提領" class="headerlink" title="加倉與提領"></a>加倉與提領</h2><p>用每月投入、每半年提領的情境測 27 個 10 年視窗：</p><ul><li><strong>加倉一到就買最好</strong>。等回檔 5 ~ 10% 才買、分 3 個月買、等低波動才買，期末都比較少。</li><li><strong>提領需要時才賣最好</strong>。提前賣出放 6 ~ 12 個月緩衝金，期末少 7 ~ 21%。策略本身在空頭就會轉現金，額外擇時只是多持現金。</li></ul><hr><p>本文與工具是個人研究紀錄，不構成投資建議。槓桿 ETF 可能在短時間內大幅虧損。</p>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/12/02/qqq-tqqq-regime/</id>
+    <link href="https://pekkachiu.github.io/2026/12/02/qqq-tqqq-regime/"/>
+    <published>2026-12-02T11:30:00.000Z</published>
+    <summary>
+      <![CDATA[<p>長期持有 QQQ 會遇到 2000 年 −83% 那種回撤；直接抱 TQQQ 更慘。這個工具用兩個很簡單的指標，每天收盤判斷該持有 <strong>TQQQ、QQQ 還是現金</strong>。</p>]]>
+    </summary>
+    <title>QQQ / TQQQ / 現金 輪動 — 用距高點與波動決定要不要開槓桿</title>
+    <updated>2026-12-02T11:09:04.350Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Projects" scheme="https://pekkachiu.github.io/categories/Projects/"/>
+    <category term="Crypto" scheme="https://pekkachiu.github.io/tags/Crypto/"/>
+    <category term="Three.js" scheme="https://pekkachiu.github.io/tags/Three-js/"/>
+    <category term="資料視覺化" scheme="https://pekkachiu.github.io/tags/%E8%B3%87%E6%96%99%E8%A6%96%E8%A6%BA%E5%8C%96/"/>
+    <category term="Side Project" scheme="https://pekkachiu.github.io/tags/Side-Project/"/>
+    <content>
+      <![CDATA[<p>看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：<strong>把加密貨幣市場畫成一個低多邊形的小太陽系</strong> — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。</p><span id="more"></span><p>👉 <a href="https://pekkachiu.github.io/crypto-planet/">打開加密星球小鎮</a>　（支援手機、右上角可切換中／英文）</p><p><img src="/images/crypto-planet/major-shop.jpg" alt="主流星：BTC 店門口"></p><hr><h2 id="🪐-太陽系"><a href="#🪐-太陽系" class="headerlink" title="🪐 太陽系"></a>🪐 太陽系</h2><p>點一顆星球就會飛進去。目前開放 <strong>主流星</strong>、<strong>ETF 星</strong> 與 <strong>恐懼貪婪星</strong>，迷因、AI、公鏈星球之後會陸續開放。</p><p><img src="/images/crypto-planet/solar.jpg" alt="太陽系"></p><hr><h2 id="🏙️-主流星：市值前十大的幣"><a href="#🏙️-主流星：市值前十大的幣" class="headerlink" title="🏙️ 主流星：市值前十大的幣"></a>🏙️ 主流星：市值前十大的幣</h2><p>排除穩定幣與包裝幣後，市值前十大的幣各開一間店，點店面或下方的幣種列可以看詳細數字。</p><table><thead><tr><th>畫面</th><th>代表什麼</th></tr></thead><tbody><tr><td>建築大小</td><td>市值：≥ $1T 摩天大樓、≥ $100B 辦公大樓、≥ $20B 街邊店舖、其他小攤</td></tr><tr><td>門口右側的綠色隊伍</td><td>24 小時主動買入金額（Taker Buy）</td></tr><tr><td>門口左側的紅色隊伍</td><td>24 小時主動賣出金額</td></tr><tr><td>路上的行人</td><td>24 小時成交額</td></tr><tr><td>叫號速度</td><td>24 小時成交筆數</td></tr><tr><td>招牌顏色</td><td>24 小時漲跌：<strong>綠漲紅跌</strong>（國際慣例）</td></tr></tbody></table><h3 id="🌳-爆倉公園"><a href="#🌳-爆倉公園" class="headerlink" title="🌳 爆倉公園"></a>🌳 爆倉公園</h3><p>位在主流星的北極。中央紀念碑的紅色段是多單爆倉、綠色段是空單爆倉；長椅上的紅衣人是多單爆倉者、綠衣人是空單爆倉者，人數隨金額增減。</p><blockquote><p>⚠️ 爆倉公園只用 <strong>OKX</strong> 一家的資料（這十個幣的 USDT 永續合約、過去 24 小時），不是全網爆倉，數字會比 Coinglass 小很多。</p></blockquote><p><img src="/images/crypto-planet/liquidation-park.jpg" alt="爆倉公園"></p><hr><h2 id="🏦-ETF-星：現貨-ETF-資金流"><a href="#🏦-ETF-星：現貨-ETF-資金流" class="headerlink" title="🏦 ETF 星：現貨 ETF 資金流"></a>🏦 ETF 星：現貨 ETF 資金流</h2><p>美國現貨加密貨幣 ETF，<strong>一個幣種一棟</strong>（BTC、ETH、SOL、XRP），每棟是該幣種所有 ETF 的加總，例如 BTC 棟＝IBIT＋FBTC＋GBTC＋…。</p><table><thead><tr><th>畫面</th><th>代表什麼</th></tr></thead><tbody><tr><td>建築大小</td><td>總資產規模：≥ $50B 摩天大樓、≥ $10B 辦公大樓、≥ $1B 街邊店舖、其他小攤</td></tr><tr><td>右側綠色隊伍</td><td>單日總淨流入</td></tr><tr><td>左側紅色隊伍</td><td>單日總淨流出（兩邊只會有一邊有人）</td></tr><tr><td>路上的行人</td><td>總成交額</td></tr></tbody></table><p>資金流是 <strong>T+1 結算</strong>，顯示最近一個已結算交易日的數字，週末與美股假日不會更新。</p><p><img src="/images/crypto-planet/etf-planet.jpg" alt="ETF 星"></p><hr><h2 id="🌦️-恐懼貪婪星：市場情緒"><a href="#🌦️-恐懼貪婪星：市場情緒" class="headerlink" title="🌦️ 恐懼貪婪星：市場情緒"></a>🌦️ 恐懼貪婪星：市場情緒</h2><p>顯示 <strong>恐懼與貪婪指數（Fear &amp; Greed Index）</strong>，0 分極度恐懼、100 分極度貪婪，每天更新一次。分數越低烏雲越多、雨越大；分數越高太陽越大、雲越少。點儀表可以看昨天、一週前、一個月前的分數和近 30 天走勢。</p><p><img src="/images/crypto-planet/fear-greed.jpg" alt="恐懼貪婪星"></p><hr><h2 id="🌙-白天夜晚-・-📱-手機版"><a href="#🌙-白天夜晚-・-📱-手機版" class="headerlink" title="🌙 白天夜晚 ・ 📱 手機版"></a>🌙 白天夜晚 ・ 📱 手機版</h2><p>右上角可切換白天或夜晚，預設跟著你的當地時間（06:00–18:00 為白天）。手機上資訊卡會變成底部抽屜，幣種列可以左右滑。</p><img src="/images/crypto-planet/mobile-night.jpg" alt="手機版夜晚模式" width="320"><hr><h2 id="資料來源"><a href="#資料來源" class="headerlink" title="資料來源"></a>資料來源</h2><table><thead><tr><th>來源</th><th>用途</th><th>更新頻率</th></tr></thead><tbody><tr><td><a href="https://www.coingecko.com/">CoinGecko</a></td><td>市值、價格、24h 漲跌</td><td>每 60 秒</td></tr><tr><td><a href="https://www.binance.com/">Binance</a></td><td>24h 成交額、主動買賣、成交筆數</td><td>每 60 秒</td></tr><tr><td><a href="https://www.okx.com/">OKX</a></td><td>爆倉公園（僅 OKX）</td><td>每 5 分鐘</td></tr><tr><td><a href="https://sosovalue.com/">SoSoValue</a></td><td>ETF 資金流、資產規模、成交額</td><td>每天兩次</td></tr><tr><td><a href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></td><td>恐懼與貪婪指數</td><td>每天一次</td></tr></tbody></table><p>即時資料抓不到時會改用內建範例資料，左上角會標示。</p><hr><h2 id="技術細節"><a href="#技術細節" class="headerlink" title="技術細節"></a>技術細節</h2><ul><li>純靜態網站、沒有後端：<strong>Three.js</strong>（WebGL）＋ <strong>Vite</strong>，部署在 GitHub Pages</li><li>ETF 資料需要 API Key，由 <strong>GitHub Actions</strong> 每天抓好後跟網站一起部署，Key 不會出現在前端</li><li>原始碼：<a href="https://github.com/pekkachiu/crypto-planet">pekkachiu&#x2F;crypto-planet</a></li></ul><blockquote><p>本網站僅供視覺化參考，<strong>不構成任何投資建議</strong>。</p></blockquote>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/10/13/crypto-planet-town/</id>
+    <link href="https://pekkachiu.github.io/2026/10/13/crypto-planet-town/"/>
+    <published>2026-10-13T05:44:15.000Z</published>
+    <summary>
+      <![CDATA[<p>看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：<strong>把加密貨幣市場畫成一個低多邊形的小太陽系</strong> — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。</p>]]>
+    </summary>
+    <title>加密星球小鎮 — 把幣圈市場畫成一個太陽系</title>
+    <updated>2026-10-13T05:44:32.529Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <category term="Trading" scheme="https://pekkachiu.github.io/categories/Trading/"/>
+    <category term="BTC" scheme="https://pekkachiu.github.io/tags/BTC/"/>
+    <category term="交易工具" scheme="https://pekkachiu.github.io/tags/%E4%BA%A4%E6%98%93%E5%B7%A5%E5%85%B7/"/>
+    <category term="幣本位" scheme="https://pekkachiu.github.io/tags/%E5%B9%A3%E6%9C%AC%E4%BD%8D/"/>
+    <content>
+      <![CDATA[<p>做幣本位合約最怕的事：賺了一大段才發現邊際效率早就掉到地板，或是倉位太分散根本不知道整體曝險多少。這個工具就是拿來解決這件事的。</p><span id="more"></span><hr><h2 id="這個工具在幹嘛"><a href="#這個工具在幹嘛" class="headerlink" title="這個工具在幹嘛"></a>這個工具在幹嘛</h2><p><strong>幣本位逆馬丁金字塔追蹤器</strong>是一個純前端的互動工具，用來管理和監控幣本位（Coin-Margined）做多倉位。核心邏輯是<strong>逆馬丁格爾</strong>（Reverse Martingale）策略 — 順勢加倉，而不是逆勢攤平。</p><p>👉 <a href="/tools/coin-margin-pyramid.html">直接打開工具</a></p><hr><h2 id="功能一覽"><a href="#功能一覽" class="headerlink" title="功能一覽"></a>功能一覽</h2><h3 id="1-即時損益計算"><a href="#1-即時損益計算" class="headerlink" title="1. 即時損益計算"></a>1. 即時損益計算</h3><p>輸入 BTC 現價後，每個倉位會自動算出：</p><ul><li><strong>BTC 損益</strong> — 幣本位的實際盈虧（以 BTC 計）</li><li><strong>USD 損益</strong> — 換算成美元的盈虧</li><li><strong>ROI%</strong> — 分別以 BTC 和 USD 計算的投資報酬率</li></ul><h3 id="2-清算價與清算距離"><a href="#2-清算價與清算距離" class="headerlink" title="2. 清算價與清算距離"></a>2. 清算價與清算距離</h3><p>每個倉位都會顯示：</p><ul><li><strong>清算價格</strong> — 根據入場價、槓桿、維持保證金率（預設 0.5%）計算</li><li><strong>清算距離</strong> — 現價離清算價還有多少百分比，用顏色標示安全程度：<ul><li>🟢 &lt; -35%：安全</li><li>🟡 -25% ~ -35%：注意</li><li>🔴 &gt; -25%：危險</li></ul></li></ul><h3 id="3-邊際效率監控"><a href="#3-邊際效率監控" class="headerlink" title="3. 邊際效率監控"></a>3. 邊際效率監控</h3><p>這是這個工具最核心的功能。幣本位合約有一個特性：<strong>漲越多，每多漲 1% 帶來的 BTC 收益越少</strong>。這就是邊際效率遞減。</p><p>公式：<code>邊際效率 = 1 / (1 + 漲幅)²</code></p><p>工具會自動提醒你：</p><ul><li>效率 &gt; 50%：繼續持有</li><li>效率 30% ~ 50%：可考慮部分止盈</li><li>效率 &lt; 30%：強烈建議止盈重開</li></ul><h3 id="4-資金配置總覽"><a href="#4-資金配置總覽" class="headerlink" title="4. 資金配置總覽"></a>4. 資金配置總覽</h3><p>一眼看清楚：</p><ul><li>總保證金佔比</li><li>可用剩餘資金</li><li>總曝險和有效槓桿</li><li>帳戶淨值（含未實現損益）</li><li>視覺化的資金配置條</li></ul><hr><h2 id="逆馬丁格爾的操作邏輯"><a href="#逆馬丁格爾的操作邏輯" class="headerlink" title="逆馬丁格爾的操作邏輯"></a>逆馬丁格爾的操作邏輯</h2><p>傳統馬丁格爾是「虧了加倍押」，遲早爆倉。逆馬丁格爾反過來：</p><ol><li><strong>初始倉位用小保證金、低槓桿</strong></li><li><strong>價格往有利方向走，用獲利的一部分開新倉</strong></li><li><strong>每次加倉都是獨立倉位</strong>，不是加碼同一倉</li><li><strong>邊際效率低於閾值就止盈</strong>，鎖定利潤後重新開始</li></ol><p>關鍵心態：止盈不是認輸，是重置效率曲線。止盈後把實現的 BTC 利潤加回「總資金」，再用新的入場價開倉，效率重新回到 100%。</p><hr><h2 id="使用方式"><a href="#使用方式" class="headerlink" title="使用方式"></a>使用方式</h2><ol><li>輸入 <strong>BTC 現價</strong> 和你的 <strong>總資金</strong>（帳戶裡的 BTC 總數）</li><li>用下方表單 <strong>新增倉位</strong>：填入入場價、保證金、槓桿</li><li>觀察各倉位的損益、清算距離、邊際效率</li><li>收到效率衰減提醒時，考慮止盈</li><li>止盈後更新「總資金」為帳戶實際 BTC 數量</li></ol><hr><h2 id="技術細節"><a href="#技術細節" class="headerlink" title="技術細節"></a>技術細節</h2><ul><li>純前端 React 應用，<strong>不傳送任何資料到伺服器</strong></li><li>所有計算在瀏覽器本地完成</li><li>資料不會儲存，重新整理就會清空（刻意設計，避免過期資料誤導判斷）</li></ul><hr><h2 id="幣本位損益公式"><a href="#幣本位損益公式" class="headerlink" title="幣本位損益公式"></a>幣本位損益公式</h2><p>幣本位做多的 BTC 損益計算：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">PnL(BTC) = 保證金 × 入場價 × 槓桿 × (1/入場價 - 1/現價)</span><br></pre></td></tr></table></figure><p>清算價計算（做多）：</p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">清算價 = 入場價 × 槓桿 / (槓桿 + 1 - 槓桿 × 維持保證金率)</span><br></pre></td></tr></table></figure><p>這兩個公式是幣本位合約的基礎，理解它們才能真正掌握倉位的風險。</p>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2026/06/04/coin-margin-pyramid-tracker/</id>
+    <link href="https://pekkachiu.github.io/2026/06/04/coin-margin-pyramid-tracker/"/>
+    <published>2026-06-04T11:24:32.000Z</published>
+    <summary>
+      <![CDATA[<p>做幣本位合約最怕的事：賺了一大段才發現邊際效率早就掉到地板，或是倉位太分散根本不知道整體曝險多少。這個工具就是拿來解決這件事的。</p>]]>
+    </summary>
+    <title>幣本位逆馬丁金字塔追蹤器 — 工具介紹</title>
+    <updated>2026-06-04T11:25:06.392Z</updated>
+  </entry>
+  <entry>
+    <author>
+      <name>PekkaChiu</name>
+    </author>
+    <content>
+      <![CDATA[<p>持續更新…</p><span id="more"></span><hr><p><strong>新增文章:</strong></p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hexo new &quot;文章標題&quot;</span><br></pre></td></tr></table></figure><p>就會產生 .md 檔案在 source&#x2F;_post裡</p><hr><p><strong>基本語法:</strong></p><figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">hexo clean     #清理靜態檔案</span><br><span class="line">hexo g         #生成靜態檔案</span><br><span class="line">hexo d         #推到git上</span><br><span class="line">hexo s         #生成本地端的網站範例</span><br></pre></td></tr></table></figure><hr><p><strong>注意事項</strong></p><ul><li>路徑是用 &#x2F; 而不是 \，一個是 linux 環境，一個是windows環境</li><li>照片好像只能用png檔案，使用到的圖片只能放在source&#x2F;image裡，不然推不上去</li></ul>]]>
+    </content>
+    <id>https://pekkachiu.github.io/2025/07/06/Hexo-%E5%B8%B8%E7%94%A8%E6%8C%87%E4%BB%A4/</id>
+    <link href="https://pekkachiu.github.io/2025/07/06/Hexo-%E5%B8%B8%E7%94%A8%E6%8C%87%E4%BB%A4/"/>
+    <published>2025-07-05T16:00:00.000Z</published>
+    <summary>
+      <![CDATA[<p>持續更新…</p>]]>
+    </summary>
+    <title>Hexo 常用指令</title>
+    <updated>2026-06-04T10:56:48.527Z</updated>
+  </entry>
+</feed>

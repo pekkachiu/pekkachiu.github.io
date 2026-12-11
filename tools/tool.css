@@ -1,0 +1,129 @@
+/* 工具頁共用樣式：疊在 /css/almanac.css 之上，沿用它的 --color-* 色票、刊頭與頁尾。
+ * 規則區不寫色碼；工具才需要的語意色（漲跌、警示、部位）都在下面兩組變數裡。 */
+:root,
+:root[data-theme="light"] {
+  --tool-up: #1f6b45;
+  --tool-down: #a3261c;
+  --tool-warn: #8a5300;
+  --tool-hold-3: #1f6b45;   /* TQQQ */
+  --tool-hold-1: #17457a;   /* QQQ */
+  --tool-hold-0: #5b636b;   /* 現金 */
+}
+:root[data-theme="dark"] {
+  --tool-up: #8fd1b0;
+  --tool-down: #f08a80;
+  --tool-warn: #f0b27a;
+  --tool-hold-3: #8fd1b0;
+  --tool-hold-1: #8fb8f0;
+  --tool-hold-0: #a3abb2;
+}
+
+/* ---------- 頁面骨架 ---------- */
+.tool-main { padding-bottom: 96px; }
+.tool-head { padding-top: 64px; padding-bottom: 32px; display: grid; gap: 12px; }
+.tool-kicker { margin: 0; font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-accent); }
+.tool-title {
+  margin: 0; max-width: 24em;
+  font: 600 clamp(1.875rem, 2.4vw + 1rem, 3rem)/1.2 var(--font-display);
+  color: var(--color-ink); text-wrap: balance;
+}
+.tool-links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 4px 0 0; padding: 0; list-style: none; font-size: 15px; }
+.tool-links a { color: var(--color-ink); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 0.2em; }
+.tool-links a:hover { color: var(--color-accent); }
+
+/* 印刷頁：頂端 2px 墨線，頁與頁之間留白 */
+.sheet { background: var(--color-sheet); color: var(--color-ink-2); border-top: var(--rule-bar) solid var(--color-ink); padding: 28px 32px; }
+.sheet + .sheet { margin-top: 24px; }
+.sheet-title { margin: 0 0 16px; font: 600 var(--text-lg)/1.4 var(--font-display); color: var(--color-ink); }
+.sheet-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; margin-bottom: 16px; }
+.sheet-bar .sheet-title { margin: 0; }
+.muted { color: var(--color-muted); font-size: var(--text-sm); }
+.note { margin: 12px 0 0; color: var(--color-muted); font-size: var(--text-sm); line-height: 1.7; }
+.mono, .num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- 表單 ---------- */
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label, label.field-label { font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted); }
+.tool-main input, .tool-main select {
+  width: 100%; padding: 8px 10px; min-height: 40px;
+  background: var(--color-paper); color: var(--color-ink);
+  border: var(--rule-hair) solid var(--color-rule-2); border-radius: var(--radius-control);
+  font: 400 15px/1.4 var(--font-mono); font-variant-numeric: tabular-nums;
+}
+.tool-main input::placeholder { color: var(--color-muted); opacity: 0.7; }
+.tool-main input:focus-visible, .tool-main select:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 1px; }
+.form-row { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: end; }
+.form-row > .field { flex: 1 1 140px; }
+.form-error { margin: 8px 0 0; color: var(--tool-down); font-size: var(--text-sm); }
+
+/* 按鈕：主要＝洋紅實心，次要＝細線外框 */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 8px 20px;
+  border-radius: var(--radius-control); font: 500 var(--text-sm)/1.5 var(--font-display);
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: background-color var(--dur) ease, color var(--dur) ease, border-color var(--dur) ease;
+}
+.btn-primary { background: var(--color-accent); border: var(--rule-hair) solid var(--color-accent); color: var(--color-accent-ink); }
+.btn-primary:hover { background: var(--color-accent-2); border-color: var(--color-accent-2); }
+.btn-ghost { background: transparent; border: var(--rule-hair) solid var(--color-rule-2); color: var(--color-ink); }
+.btn-ghost:hover { background: var(--color-sheet-2); }
+
+/* 篩選鈕組（跟檔案頁的分類篩選同一套）：選中＝墨色實心 */
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pills button {
+  border: var(--rule-hair) solid var(--color-rule-2); background: transparent; color: var(--color-ink-2);
+  font: 500 var(--text-sm)/1.4 var(--font-display); padding: 8px 16px; border-radius: var(--radius-control);
+  cursor: pointer; transition: background-color var(--dur) ease, color var(--dur) ease;
+}
+.pills button:hover { background: var(--color-sheet-2); color: var(--color-ink); }
+.pills button.on { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-sheet); }
+.pills-sm button { padding: 4px 12px; }
+
+/* ---------- 數字格：標籤在上、等寬大數字、小字說明 ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: var(--rule-hair) solid var(--color-rule); }
+.stat { padding: 16px 20px 16px 0; border-bottom: var(--rule-hair) solid var(--color-rule); min-width: 0; }
+.stat-label { display: block; font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted); }
+.stat-value { display: block; margin-top: 4px; font: 500 1.25rem/1.3 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--color-ink); overflow-wrap: anywhere; }
+.stat-sub { display: block; margin-top: 2px; font: 400 13px/1.5 var(--font-mono); color: var(--color-muted); }
+.stat-big .stat-value { font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem); }
+
+/* ---------- 印刷表格 ---------- */
+.scroll { overflow-x: auto; }
+.tool-table { width: 100%; border-collapse: collapse; font: 400 14px/1.5 var(--font-mono); font-variant-numeric: tabular-nums; }
+.tool-table th {
+  text-align: right; font: 500 var(--text-sm)/1.4 var(--font-body); color: var(--color-muted);
+  padding: 8px 12px; border-bottom: var(--rule-bar) solid var(--color-rule-2); white-space: nowrap;
+}
+.tool-table td { padding: 10px 12px; text-align: right; border-top: var(--rule-hair) solid var(--color-rule); white-space: nowrap; color: var(--color-ink-2); }
+.tool-table tr:nth-child(2) td, .tool-table thead + tbody tr:first-child td { border-top: 0; }
+.tool-table th:first-child, .tool-table td:first-child { text-align: left; padding-left: 0; }
+.tool-table td:first-child { font-family: var(--font-body); }
+.tool-table tbody tr:hover td, .tool-table tr:not(:first-child):hover td { background: var(--color-sheet-2); }
+.tool-table b { color: var(--color-ink); font-weight: 600; }
+
+/* 語意色 */
+.up, .pos, .tool-table .up, .tool-table .pos { color: var(--tool-up); }
+.down, .neg, .tool-table .down, .tool-table .neg { color: var(--tool-down); }
+.warn, .tool-table .warn { color: var(--tool-warn); }
+.tool-table .muted { color: var(--color-muted); }
+.tag {
+  display: inline-block; padding: 0 6px; border: var(--rule-hair) solid currentColor; border-radius: var(--radius-control);
+  font: 500 13px/1.6 var(--font-mono);
+}
+
+/* 提醒框：左邊 2px 色條，底色用印刷頁第二層 */
+.callout { padding: 16px 20px; background: var(--color-sheet-2); border-left: var(--rule-bar) solid var(--tool-warn); }
+.callout-title { margin: 0 0 8px; font: 600 15px/1.4 var(--font-display); color: var(--tool-warn); }
+.callout p { margin: 0; }
+
+/* 圖例小色塊 */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 8px; font-size: var(--text-sm); color: var(--color-muted); }
+.swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: baseline; }
+.swatch-line { height: 2px; vertical-align: middle; width: 14px; }
+
+/* ---------- 響應式 ---------- */
+@media (max-width: 720px) {
+  .tool-head { padding-top: 40px; padding-bottom: 24px; }
+  .sheet { padding: 20px 16px; }
+  .sheet + .sheet { margin-top: 16px; }
+}

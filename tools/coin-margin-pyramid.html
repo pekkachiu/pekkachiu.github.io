@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>幣本位逆馬丁金字塔 — PekkaChiu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- 與部落格 head.ejs 相同：繪製前決定日夜主題 -->
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('blog-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/almanac.css">
+  <link rel="stylesheet" href="tool.css">
+  <link rel="icon" href="/favicon.ico">
+  <script src="/js/blog-ui.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    .top-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .alloc { display: flex; height: 28px; overflow: hidden; background: var(--color-paper); border: var(--rule-hair) solid var(--color-rule-2); }
+    .alloc-seg {
+      display: flex; align-items: center; justify-content: center; min-width: 0;
+      background: var(--color-ink); color: var(--color-sheet);
+      font: 500 11px/1 var(--font-mono); border-right: var(--rule-hair) solid var(--color-sheet);
+    }
+    .alloc-seg:nth-child(2n) { opacity: 0.78; }
+    .alloc-seg.dead { background: var(--tool-down); opacity: 1; }
+    .alloc-free { flex: 1; display: flex; align-items: center; justify-content: center; font: 400 11px/1 var(--font-mono); color: var(--color-muted); }
+    .remove { min-height: 32px; padding: 0 10px; font-family: var(--font-mono); }
+    .remove:hover { color: var(--tool-down); border-color: var(--tool-down); }
+    .tool-table tr.dead td { opacity: 0.45; }
+    .empty { padding: 32px 0 8px; color: var(--color-muted); }
+    .empty p { margin: 0; }
+    .empty p + p { margin-top: 4px; font-size: var(--text-sm); }
+    .alert-line { font: 400 14px/2 var(--font-mono); color: var(--color-ink-2); }
+    .legend-rows { display: grid; gap: 4px; font-size: var(--text-sm); color: var(--color-ink-2); }
+    .legend-rows .k { color: var(--color-muted); margin-right: 8px; }
+    .legend-rows .swatch { margin-left: 12px; }
+    @media (max-width: 720px) { .top-inputs { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body class="is-page is-tool">
+  <a class="skip-link" href="#main">跳到內容</a>
+  <header class="header">
+    <div class="header-inner">
+      <a class="site-title" href="/" rel="home">PekkaChiu</a>
+      <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="toggle">選單</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="主選單">
+        <ul class="main-menu">
+          <li class="menu-item"><a href="/">首頁</a></li>
+          <li class="menu-item"><a href="/archives/">檔案</a></li>
+          <li class="menu-item"><a href="/tools/" class="menu-item-active" aria-current="page">工具</a></li>
+          <li class="menu-item"><a href="/about/">關於</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="tool-main">
+    <div class="container">
+      <div class="tool-head">
+        <p class="tool-kicker">工具 · Trading</p>
+        <h1 class="tool-title">幣本位逆馬丁金字塔</h1>
+        <ul class="tool-links">
+          <li><a href="/2026/06/04/coin-margin-pyramid-tracker/">使用說明</a></li>
+          <li><a href="/tools/">所有工具</a></li>
+        </ul>
+      </div>
+      <div id="root"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <p class="footer-mark">PekkaChiu</p>
+      <ul class="footer-links">
+        <li><a href="/">首頁</a></li>
+        <li><a href="/archives/">檔案</a></li>
+        <li><a href="/tools/">工具</a></li>
+        <li><a href="/about/">關於</a></li>
+      </ul>
+      <p class="footer-note">&copy; PekkaChiu，2025 年開始寫，以 <a href="https://hexo.io">Hexo</a> 製作。</p>
+    </div>
+  </footer>
+  <script src="/js/almanac.js" defer></script>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    function calcLiq(entry, lev, mmr = 0.005) {
+      return entry * lev / (lev + 1 - lev * mmr);
+    }
+    function calcPnlBTC(entry, cur, margin, lev) {
+      return margin * entry * lev * (1 / entry - 1 / cur);
+    }
+    function marginalEff(gain) { return 1 / Math.pow(1 + gain, 2); }
+
+    const fmt = (n, d = 2) => isNaN(n) || !isFinite(n) ? "—" : n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fbtc = (n) => isNaN(n) || !isFinite(n) ? "—" : n.toFixed(4);
+    const sign = (n) => n >= 0 ? "+" : "";
+
+    // 語意色 class：漲跌、清算距離、邊際效率（顏色定義在 tool.css）
+    const pnlCls = (v) => v >= 0 ? "up" : "down";
+    const liqCls = (d) => d < -35 ? "up" : d < -25 ? "warn" : "down";
+    const effCls = (e) => e > 50 ? "up" : e > 30 ? "warn" : "down";
+
+    function Stat({ label, value, sub, cls = "", big = false }) {
+      return (
+        <div className={"stat" + (big ? " stat-big" : "")}>
+          <span className="stat-label">{label}</span>
+          <span className={"stat-value " + cls}>{value}</span>
+          {sub !== undefined && <span className="stat-sub">{sub}</span>}
+        </div>
+      );
+    }
+
+    function App() {
+      const [btcPrice, setBtcPrice] = useState("");
+      const [totalCap, setTotalCap] = useState("1");
+      const [positions, setPositions] = useState([]);
+      const [entry, setEntry] = useState("");
+      const [margin, setMargin] = useState("");
+      const [leverage, setLeverage] = useState("2");
+      const [error, setError] = useState("");
+
+      const cur = parseFloat(btcPrice) || 0;
+      const cap = parseFloat(totalCap) || 1;
+
+      const data = useMemo(() => positions.map((p, i) => {
+        const liq = calcLiq(p.entry, p.leverage);
+        const liqDist = cur > 0 ? ((liq - cur) / cur) * 100 : 0;
+        const pnl = cur > 0 ? calcPnlBTC(p.entry, cur, p.margin, p.leverage) : 0;
+        const pnlPct = p.margin > 0 ? (pnl / p.margin) * 100 : 0;
+        const pnlUSD = pnl * cur;
+        const initUSD = p.margin * p.entry;
+        const pnlUSDPct = initUSD > 0 ? (pnlUSD / initUSD) * 100 : 0;
+        const expo = p.margin * p.leverage;
+        const dead = cur > 0 && cur <= liq;
+        const gain = cur > 0 && cur > p.entry ? (cur - p.entry) / p.entry : 0;
+        const eff = gain > 0 ? marginalEff(gain) * 100 : 100;
+        return { ...p, liq, liqDist, pnl, pnlPct, pnlUSD, pnlUSDPct, expo, dead, eff, gain, id: i };
+      }), [positions, cur]);
+
+      const sum = useMemo(() => {
+        const tMargin = data.reduce((s, p) => s + p.margin, 0);
+        const tExpo = data.reduce((s, p) => s + p.expo, 0);
+        const tPnl = data.reduce((s, p) => s + p.pnl, 0);
+        const tInitUSD = data.reduce((s, p) => s + p.margin * p.entry, 0);
+        const available = cap - tMargin;
+        return { tMargin, tExpo, tPnl, tInitUSD, available, effLev: tMargin > 0 ? tExpo / tMargin : 0, n: data.length };
+      }, [data, cap]);
+
+      const alerts = data.filter(p => p.gain > 0 && p.eff < 50 && !p.dead);
+
+      const handleAdd = (ev) => {
+        ev.preventDefault();
+        const e = parseFloat(entry);
+        const m = parseFloat(margin);
+        const l = parseFloat(leverage);
+        if (!e || e <= 0) { setError("請輸入有效的入場價"); return; }
+        if (!m || m <= 0) { setError("請輸入有效的保證金"); return; }
+        if (!l || l < 1) { setError("槓桿至少 1x"); return; }
+        setError("");
+        setPositions(prev => [...prev, { entry: e, margin: m, leverage: l }]);
+        setEntry("");
+        setMargin("");
+      };
+
+      const remove = (i) => setPositions(prev => prev.filter((_, idx) => idx !== i));
+
+      const accountBTC = cap + sum.tPnl;
+      const accountUSD = accountBTC * cur;
+
+      return (
+        <div>
+          {/* 現價與總資金 */}
+          <section className="sheet">
+            <div className="top-inputs">
+              <div className="field">
+                <label htmlFor="btcPrice">BTC 現價（USD）</label>
+                <input id="btcPrice" value={btcPrice} onChange={e => setBtcPrice(e.target.value)} placeholder="100000" inputMode="decimal" />
+              </div>
+              <div className="field">
+                <label htmlFor="totalCap">總資金（BTC，含已實現利潤）</label>
+                <input id="totalCap" value={totalCap} onChange={e => setTotalCap(e.target.value)} placeholder="1" inputMode="decimal" />
+              </div>
+            </div>
+
+            {cur > 0 && (
+              <div className="stats" style={{ marginTop: 24 }}>
+                <Stat big label="帳戶淨值（含未實現）" value={`${fbtc(accountBTC)} ₿`} />
+                <Stat big label="帳戶總市值" value={`$${fmt(accountUSD, 0)}`} />
+              </div>
+            )}
+          </section>
+
+          {/* 效率衰減提醒 */}
+          {alerts.length > 0 && (
+            <section className="sheet">
+              <div className="callout">
+                <p className="callout-title">效率衰減提醒</p>
+                {alerts.map((p, i) => (
+                  <div key={i} className="alert-line">
+                    <b>#{p.id + 1}</b>
+                    　入場 ${fmt(p.entry, 0)} → 已漲 {fmt(p.gain * 100, 0)}%　邊際效率剩
+                    <b className={p.eff < 30 ? "down" : "warn"}> {fmt(p.eff, 0)}%</b>
+                    <span className={p.eff < 30 ? "down" : "warn"}>{p.eff < 30 ? " — 強烈建議止盈重開" : " — 可考慮部分止盈"}</span>
+                  </div>
+                ))}
+                <p className="note" style={{ marginTop: 8 }}>止盈後記得更新上方「總資金」＝目前帳戶實際持有的 BTC 總數</p>
+              </div>
+            </section>
+          )}
+
+          {/* 摘要與資金配置 */}
+          <section className="sheet">
+            <div className="sheet-bar">
+              <h2 className="sheet-title">部位摘要</h2>
+              <span className="muted mono">{sum.n} 倉</span>
+            </div>
+            <div className="stats">
+              <Stat label="持倉保證金" value={`${fbtc(sum.tMargin)} ₿`} sub={`佔 ${fmt(cap > 0 ? (sum.tMargin / cap) * 100 : 0, 0)}% 總資金`} />
+              <Stat label="可用資金" value={`${fbtc(sum.available)} ₿`} sub={sum.available < 0 ? "超額，保證金大於總資金" : "可開新倉"} cls={sum.available < 0 ? "down" : ""} />
+              <Stat label="總曝險" value={`${fbtc(sum.tExpo)} ₿`} sub={`有效 ${fmt(sum.effLev, 1)}x`} />
+              <Stat label="未實現 ₿" value={`${sign(sum.tPnl)}${fbtc(sum.tPnl)} ₿`} sub={`₿ ROI ${fmt(sum.tMargin > 0 ? (sum.tPnl / sum.tMargin) * 100 : 0, 1)}%`} cls={pnlCls(sum.tPnl)} />
+              <Stat label="未實現 $" value={cur > 0 ? `${sign(sum.tPnl)}$${fmt(Math.abs(sum.tPnl * cur), 0)}` : "—"} sub={cur > 0 ? `$ ROI ${fmt(sum.tInitUSD > 0 ? (sum.tPnl * cur / sum.tInitUSD) * 100 : 0, 1)}%` : "—"} cls={cur > 0 ? pnlCls(sum.tPnl) : ""} />
+            </div>
+
+            {positions.length > 0 && (
+              <div style={{ marginTop: 24 }}>
+                <span className="stat-label" style={{ marginBottom: 8 }}>資金配置</span>
+                <div className="alloc" role="img" aria-label={`保證金佔總資金 ${fmt(cap > 0 ? (sum.tMargin / cap) * 100 : 0, 0)}%`}>
+                  {positions.map((p, i) => {
+                    const w = cap > 0 ? (p.margin / cap) * 100 : 0;
+                    return (
+                      <div key={i} className={"alloc-seg" + (data[i]?.dead ? " dead" : "")} style={{ width: `${w}%` }}>
+                        {w > 8 ? `#${i + 1}` : ""}
+                      </div>
+                    );
+                  })}
+                  {sum.available > 0 && <div className="alloc-free">可用 {fbtc(sum.available)}</div>}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* 新增倉位 */}
+          <section className="sheet">
+            <div className="sheet-bar">
+              <h2 className="sheet-title">新增倉位</h2>
+              <span className="muted mono">可用 {fbtc(sum.available)} ₿</span>
+            </div>
+            <form className="form-row" onSubmit={handleAdd} noValidate>
+              <div className="field">
+                <label htmlFor="entry">入場價（USD）</label>
+                <input id="entry" value={entry} onChange={e => setEntry(e.target.value)} placeholder="80000" inputMode="decimal" />
+              </div>
+              <div className="field">
+                <label htmlFor="margin">保證金（BTC）</label>
+                <input id="margin" value={margin} onChange={e => setMargin(e.target.value)} placeholder="0.30" inputMode="decimal" />
+              </div>
+              <div className="field" style={{ flex: "0 0 96px" }}>
+                <label htmlFor="leverage">槓桿</label>
+                <select id="leverage" value={leverage} onChange={e => setLeverage(e.target.value)}>
+                  {[1.5, 2, 2.5, 3, 4, 5].map(l => <option key={l} value={String(l)}>{l}x</option>)}
+                </select>
+              </div>
+              <button type="submit" className="btn btn-primary">加入</button>
+            </form>
+            {error && <p className="form-error" role="alert">{error}</p>}
+
+            {data.length > 0 ? (
+              <div className="scroll" style={{ marginTop: 24 }}>
+                <table className="tool-table">
+                  <thead>
+                    <tr>
+                      {["#", "入場價", "保證金", "槓桿", "清算價", "清算距離", "₿ 損益", "₿ ROI", "$ ROI", "效率", ""].map((h, i) => <th key={i}>{h}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.map((p, i) => (
+                      <tr key={i} className={p.dead ? "dead" : ""}>
+                        <td className="mono"><b>{i + 1}</b>{p.dead && <span className="down">　已清算</span>}</td>
+                        <td>${fmt(p.entry, 0)}</td>
+                        <td>{fbtc(p.margin)} ₿</td>
+                        <td>{p.leverage}x</td>
+                        <td className="down">${fmt(p.liq, 0)}</td>
+                        <td><span className={"tag " + liqCls(p.liqDist)}>{fmt(p.liqDist, 1)}%</span></td>
+                        <td className={pnlCls(p.pnl)}>{sign(p.pnl)}{fbtc(p.pnl)}</td>
+                        <td className={pnlCls(p.pnlPct)}>{sign(p.pnlPct)}{fmt(p.pnlPct, 1)}%</td>
+                        <td className={pnlCls(p.pnlUSDPct)}>{sign(p.pnlUSDPct)}{fmt(p.pnlUSDPct, 1)}%</td>
+                        <td>{p.gain > 0 ? <span className={"tag " + effCls(p.eff)}>{fmt(p.eff, 0)}%</span> : <span className="muted">—</span>}</td>
+                        <td><button type="button" className="btn btn-ghost remove" onClick={() => remove(i)} aria-label={`刪除第 ${i + 1} 倉`}>×</button></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <div className="empty">
+                <p>輸入 BTC 現價和總資金，然後新增倉位開始追蹤。</p>
+                <p>止盈後手動更新「總資金」為帳戶實際 BTC 數量即可。</p>
+              </div>
+            )}
+          </section>
+
+          {/* 指標說明 */}
+          <section className="sheet">
+            <h2 className="sheet-title">指標說明</h2>
+            <div className="legend-rows">
+              <div>
+                <span className="k">清算距離</span>
+                <i className="swatch" style={{ background: "var(--tool-up)", marginLeft: 0 }}></i>&lt; −35% 安全
+                <i className="swatch" style={{ background: "var(--tool-warn)" }}></i>−25 ~ −35% 注意
+                <i className="swatch" style={{ background: "var(--tool-down)" }}></i>&gt; −25% 危險
+              </div>
+              <div>
+                <span className="k">邊際效率</span>
+                <i className="swatch" style={{ background: "var(--tool-up)", marginLeft: 0 }}></i>&gt; 50% 持有
+                <i className="swatch" style={{ background: "var(--tool-warn)" }}></i>30 ~ 50% 考慮部分止盈
+                <i className="swatch" style={{ background: "var(--tool-down)" }}></i>&lt; 30% 建議止盈重開
+              </div>
+            </div>
+            <p className="note">止盈或加減倉後，更新上方「總資金」為你帳戶裡實際持有的 BTC 總數（含已實現利潤）。</p>
+          </section>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>

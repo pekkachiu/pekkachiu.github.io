@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>加密星球小鎮 — 把幣圈市場畫成一個太陽系 | PekkaChiu</title>
+  <meta name="description" content="看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：把加密貨幣市場畫成一個低多邊形的小太陽系 — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。">
+  <meta name="description" content="看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：把加密貨幣市場畫成一個低多邊形的小太陽系 — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="加密星球小鎮 — 把幣圈市場畫成一個太陽系">
+<meta property="og:url" content="https://pekkachiu.github.io/2026/10/13/crypto-planet-town/index.html">
+<meta property="og:site_name" content="PekkaChiu">
+<meta property="og:description" content="看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：把加密貨幣市場畫成一個低多邊形的小太陽系 — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/major-shop.jpg">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/solar.jpg">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/liquidation-park.jpg">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/etf-planet.jpg">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/fear-greed.jpg">
+<meta property="og:image" content="https://pekkachiu.github.io/images/crypto-planet/mobile-night.jpg">
+<meta property="article:published_time" content="2026-10-13T05:44:15.000Z">
+<meta property="article:modified_time" content="2026-10-13T05:44:32.529Z">
+<meta property="article:author" content="PekkaChiu">
+<meta property="article:tag" content="Crypto">
+<meta property="article:tag" content="Side Project">
+<meta property="article:tag" content="Three.js">
+<meta property="article:tag" content="資料視覺化">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://pekkachiu.github.io/images/crypto-planet/major-shop.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('blog-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/almanac.css">
+  <link rel="alternate" href="/atom.xml" title="PekkaChiu" type="application/atom+xml">
+  <link rel="icon" href="/favicon.ico">
+  <script src="/js/blog-ui.js"></script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-post">
+  <a class="skip-link" href="#main">跳到內容</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <header class="header">
+  <div class="header-inner">
+    <a class="site-title" href="/" rel="home">PekkaChiu</a>
+    <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="toggle">選單</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="主選單">
+      <ul class="main-menu">
+        
+          <li class="menu-item"><a href="/">首頁</a></li>
+        
+          <li class="menu-item"><a href="/archives/">檔案</a></li>
+        
+          <li class="menu-item"><a href="/tools/">工具</a></li>
+        
+          <li class="menu-item"><a href="/about/">關於</a></li>
+        
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main id="main" class="main">
+    
+<article class="post container" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-head">
+    <time class="post-date" datetime="2026-10-13T13:44:15+08:00" itemprop="datePublished">2026.10.13</time>
+    <h1 class="post-title" itemprop="headline">加密星球小鎮 — 把幣圈市場畫成一個太陽系</h1>
+  </header>
+  <div class="post-block post-sheet">
+    <aside class="post-margin" aria-label="文章資訊">
+      <dl class="post-facts">
+        
+          <dt>分類</dt>
+          <dd><a href="/categories/Projects/">Projects</a> </dd>
+        
+        
+          <dt>標籤</dt>
+          <dd class="post-tags"><a href="/tags/Crypto/">Crypto</a> <a href="/tags/Three-js/">Three.js</a> <a href="/tags/%E8%B3%87%E6%96%99%E8%A6%96%E8%A6%BA%E5%8C%96/">資料視覺化</a> <a href="/tags/Side-Project/">Side Project</a> </dd>
+        
+        
+      </dl>
+      
+        <details class="post-toc" open>
+          <summary>目錄</summary>
+          <ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%F0%9F%AA%90-%E5%A4%AA%E9%99%BD%E7%B3%BB"><span class="nav-number">1.</span> <span class="nav-text">🪐 太陽系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%F0%9F%8F%99%EF%B8%8F-%E4%B8%BB%E6%B5%81%E6%98%9F%EF%BC%9A%E5%B8%82%E5%80%BC%E5%89%8D%E5%8D%81%E5%A4%A7%E7%9A%84%E5%B9%A3"><span class="nav-number">2.</span> <span class="nav-text">🏙️ 主流星：市值前十大的幣</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%F0%9F%8C%B3-%E7%88%86%E5%80%89%E5%85%AC%E5%9C%92"><span class="nav-number">2.1.</span> <span class="nav-text">🌳 爆倉公園</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%F0%9F%8F%A6-ETF-%E6%98%9F%EF%BC%9A%E7%8F%BE%E8%B2%A8-ETF-%E8%B3%87%E9%87%91%E6%B5%81"><span class="nav-number">3.</span> <span class="nav-text">🏦 ETF 星：現貨 ETF 資金流</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%F0%9F%8C%A6%EF%B8%8F-%E6%81%90%E6%87%BC%E8%B2%AA%E5%A9%AA%E6%98%9F%EF%BC%9A%E5%B8%82%E5%A0%B4%E6%83%85%E7%B7%92"><span class="nav-number">4.</span> <span class="nav-text">🌦️ 恐懼貪婪星：市場情緒</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%F0%9F%8C%99-%E7%99%BD%E5%A4%A9%E5%A4%9C%E6%99%9A-%E3%83%BB-%F0%9F%93%B1-%E6%89%8B%E6%A9%9F%E7%89%88"><span class="nav-number">5.</span> <span class="nav-text">🌙 白天夜晚 ・ 📱 手機版</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%B3%87%E6%96%99%E4%BE%86%E6%BA%90"><span class="nav-number">6.</span> <span class="nav-text">資料來源</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%8A%80%E8%A1%93%E7%B4%B0%E7%AF%80"><span class="nav-number">7.</span> <span class="nav-text">技術細節</span></a></li></ol>
+        </details>
+      
+    </aside>
+    <div class="post-body" itemprop="articleBody">
+      <p>看盤看久了，數字表格會開始變成一片雜訊。所以我做了一個小實驗：<strong>把加密貨幣市場畫成一個低多邊形的小太陽系</strong> — 每個分類是一顆星球，每個幣種是星球上的一間店。哪家店門口排長隊、哪裡人潮最多，一眼就知道錢往哪裡跑。</p>
+<span id="more"></span>
+
+<p>👉 <a href="https://pekkachiu.github.io/crypto-planet/">打開加密星球小鎮</a>　（支援手機、右上角可切換中／英文）</p>
+<p><img src="/images/crypto-planet/major-shop.jpg" alt="主流星：BTC 店門口"></p>
+<hr>
+<h2 id="🪐-太陽系"><a href="#🪐-太陽系" class="headerlink" title="🪐 太陽系"></a>🪐 太陽系</h2><p>點一顆星球就會飛進去。目前開放 <strong>主流星</strong>、<strong>ETF 星</strong> 與 <strong>恐懼貪婪星</strong>，迷因、AI、公鏈星球之後會陸續開放。</p>
+<p><img src="/images/crypto-planet/solar.jpg" alt="太陽系"></p>
+<hr>
+<h2 id="🏙️-主流星：市值前十大的幣"><a href="#🏙️-主流星：市值前十大的幣" class="headerlink" title="🏙️ 主流星：市值前十大的幣"></a>🏙️ 主流星：市值前十大的幣</h2><p>排除穩定幣與包裝幣後，市值前十大的幣各開一間店，點店面或下方的幣種列可以看詳細數字。</p>
+<table>
+<thead>
+<tr>
+<th>畫面</th>
+<th>代表什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建築大小</td>
+<td>市值：≥ $1T 摩天大樓、≥ $100B 辦公大樓、≥ $20B 街邊店舖、其他小攤</td>
+</tr>
+<tr>
+<td>門口右側的綠色隊伍</td>
+<td>24 小時主動買入金額（Taker Buy）</td>
+</tr>
+<tr>
+<td>門口左側的紅色隊伍</td>
+<td>24 小時主動賣出金額</td>
+</tr>
+<tr>
+<td>路上的行人</td>
+<td>24 小時成交額</td>
+</tr>
+<tr>
+<td>叫號速度</td>
+<td>24 小時成交筆數</td>
+</tr>
+<tr>
+<td>招牌顏色</td>
+<td>24 小時漲跌：<strong>綠漲紅跌</strong>（國際慣例）</td>
+</tr>
+</tbody></table>
+<h3 id="🌳-爆倉公園"><a href="#🌳-爆倉公園" class="headerlink" title="🌳 爆倉公園"></a>🌳 爆倉公園</h3><p>位在主流星的北極。中央紀念碑的紅色段是多單爆倉、綠色段是空單爆倉；長椅上的紅衣人是多單爆倉者、綠衣人是空單爆倉者，人數隨金額增減。</p>
+<blockquote>
+<p>⚠️ 爆倉公園只用 <strong>OKX</strong> 一家的資料（這十個幣的 USDT 永續合約、過去 24 小時），不是全網爆倉，數字會比 Coinglass 小很多。</p>
+</blockquote>
+<p><img src="/images/crypto-planet/liquidation-park.jpg" alt="爆倉公園"></p>
+<hr>
+<h2 id="🏦-ETF-星：現貨-ETF-資金流"><a href="#🏦-ETF-星：現貨-ETF-資金流" class="headerlink" title="🏦 ETF 星：現貨 ETF 資金流"></a>🏦 ETF 星：現貨 ETF 資金流</h2><p>美國現貨加密貨幣 ETF，<strong>一個幣種一棟</strong>（BTC、ETH、SOL、XRP），每棟是該幣種所有 ETF 的加總，例如 BTC 棟＝IBIT＋FBTC＋GBTC＋…。</p>
+<table>
+<thead>
+<tr>
+<th>畫面</th>
+<th>代表什麼</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>建築大小</td>
+<td>總資產規模：≥ $50B 摩天大樓、≥ $10B 辦公大樓、≥ $1B 街邊店舖、其他小攤</td>
+</tr>
+<tr>
+<td>右側綠色隊伍</td>
+<td>單日總淨流入</td>
+</tr>
+<tr>
+<td>左側紅色隊伍</td>
+<td>單日總淨流出（兩邊只會有一邊有人）</td>
+</tr>
+<tr>
+<td>路上的行人</td>
+<td>總成交額</td>
+</tr>
+</tbody></table>
+<p>資金流是 <strong>T+1 結算</strong>，顯示最近一個已結算交易日的數字，週末與美股假日不會更新。</p>
+<p><img src="/images/crypto-planet/etf-planet.jpg" alt="ETF 星"></p>
+<hr>
+<h2 id="🌦️-恐懼貪婪星：市場情緒"><a href="#🌦️-恐懼貪婪星：市場情緒" class="headerlink" title="🌦️ 恐懼貪婪星：市場情緒"></a>🌦️ 恐懼貪婪星：市場情緒</h2><p>顯示 <strong>恐懼與貪婪指數（Fear &amp; Greed Index）</strong>，0 分極度恐懼、100 分極度貪婪，每天更新一次。分數越低烏雲越多、雨越大；分數越高太陽越大、雲越少。點儀表可以看昨天、一週前、一個月前的分數和近 30 天走勢。</p>
+<p><img src="/images/crypto-planet/fear-greed.jpg" alt="恐懼貪婪星"></p>
+<hr>
+<h2 id="🌙-白天夜晚-・-📱-手機版"><a href="#🌙-白天夜晚-・-📱-手機版" class="headerlink" title="🌙 白天夜晚 ・ 📱 手機版"></a>🌙 白天夜晚 ・ 📱 手機版</h2><p>右上角可切換白天或夜晚，預設跟著你的當地時間（06:00–18:00 為白天）。手機上資訊卡會變成底部抽屜，幣種列可以左右滑。</p>
+<img src="/images/crypto-planet/mobile-night.jpg" alt="手機版夜晚模式" width="320">
+
+<hr>
+<h2 id="資料來源"><a href="#資料來源" class="headerlink" title="資料來源"></a>資料來源</h2><table>
+<thead>
+<tr>
+<th>來源</th>
+<th>用途</th>
+<th>更新頻率</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://www.coingecko.com/">CoinGecko</a></td>
+<td>市值、價格、24h 漲跌</td>
+<td>每 60 秒</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.binance.com/">Binance</a></td>
+<td>24h 成交額、主動買賣、成交筆數</td>
+<td>每 60 秒</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://www.okx.com/">OKX</a></td>
+<td>爆倉公園（僅 OKX）</td>
+<td>每 5 分鐘</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://sosovalue.com/">SoSoValue</a></td>
+<td>ETF 資金流、資產規模、成交額</td>
+<td>每天兩次</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://alternative.me/crypto/fear-and-greed-index/">Alternative.me</a></td>
+<td>恐懼與貪婪指數</td>
+<td>每天一次</td>
+</tr>
+</tbody></table>
+<p>即時資料抓不到時會改用內建範例資料，左上角會標示。</p>
+<hr>
+<h2 id="技術細節"><a href="#技術細節" class="headerlink" title="技術細節"></a>技術細節</h2><ul>
+<li>純靜態網站、沒有後端：<strong>Three.js</strong>（WebGL）＋ <strong>Vite</strong>，部署在 GitHub Pages</li>
+<li>ETF 資料需要 API Key，由 <strong>GitHub Actions</strong> 每天抓好後跟網站一起部署，Key 不會出現在前端</li>
+<li>原始碼：<a target="_blank" rel="noopener" href="https://github.com/pekkachiu/crypto-planet">pekkachiu&#x2F;crypto-planet</a></li>
+</ul>
+<blockquote>
+<p>本網站僅供視覺化參考，<strong>不構成任何投資建議</strong>。</p>
+</blockquote>
+
+    </div>
+  </div>
+  <nav class="post-nav" aria-label="上一篇與下一篇">
+    
+      <a class="post-nav-item post-nav-prev" href="/2026/12/02/qqq-tqqq-regime/" rel="prev"><span class="post-nav-label">較新</span><span class="post-nav-title">QQQ / TQQQ / 現金 輪動 — 用距高點與波動決定要不要開槓桿</span></a>
+    
+    
+      <a class="post-nav-item post-nav-next" href="/2026/06/04/coin-margin-pyramid-tracker/" rel="next"><span class="post-nav-label">較舊</span><span class="post-nav-title">幣本位逆馬丁金字塔追蹤器 — 工具介紹</span></a>
+    
+  </nav>
+</article>
+
+  </main>
+  <footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-mark">PekkaChiu</p>
+    <ul class="footer-links">
+      
+        <li><a href="/">首頁</a></li>
+      
+        <li><a href="/archives/">檔案</a></li>
+      
+        <li><a href="/tools/">工具</a></li>
+      
+        <li><a href="/about/">關於</a></li>
+      
+    </ul>
+    <p class="footer-note">&copy; PekkaChiu，2025 年開始寫，以 <a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a> 製作。</p>
+  </div>
+</footer>
+
+  <button class="back-to-top" type="button" aria-label="回到頂部" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <script src="/js/almanac.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>跟著 ETF 資金走 — 用比特幣現貨 ETF 申贖決定做多、做空還是空手 | PekkaChiu</title>
+  <meta name="description" content="2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：這些錢最近是持續流進來，還是持續流出去。流入就做多，流出就做空，看不清楚就空手。">
+  <meta name="description" content="2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：這些錢最近是持續流進來，還是持續流出去。流入就做多，流出就做空，看不清楚就空手。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="跟著 ETF 資金走 — 用比特幣現貨 ETF 申贖決定做多、做空還是空手">
+<meta property="og:url" content="https://pekkachiu.github.io/2026/12/11/btc-etf-flow-regime/index.html">
+<meta property="og:site_name" content="PekkaChiu">
+<meta property="og:description" content="2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：這些錢最近是持續流進來，還是持續流出去。流入就做多，流出就做空，看不清楚就空手。">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-12-11T13:30:00.000Z">
+<meta property="article:modified_time" content="2026-12-11T14:24:40.825Z">
+<meta property="article:author" content="PekkaChiu">
+<meta property="article:tag" content="BTC">
+<meta property="article:tag" content="ETF">
+<meta property="article:tag" content="回測">
+<meta name="twitter:card" content="summary">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <script>
+    (function () {
+      var stored = null;
+      try { stored = localStorage.getItem('blog-theme'); } catch (e) {}
+      var prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = (stored === 'light' || stored === 'dark') ? stored : (prefersDark ? 'dark' : 'light');
+    })();
+  </script>
+  <link rel="stylesheet" href="/css/almanac.css">
+  <link rel="alternate" href="/atom.xml" title="PekkaChiu" type="application/atom+xml">
+  <link rel="icon" href="/favicon.ico">
+  <script src="/js/blog-ui.js"></script>
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body class="is-post">
+  <a class="skip-link" href="#main">跳到內容</a>
+  <div class="reading-progress" aria-hidden="true"></div>
+  <header class="header">
+  <div class="header-inner">
+    <a class="site-title" href="/" rel="home">PekkaChiu</a>
+    <button class="site-nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="toggle">選單</span></button>
+    <nav class="site-nav" id="site-nav" aria-label="主選單">
+      <ul class="main-menu">
+        
+          <li class="menu-item"><a href="/">首頁</a></li>
+        
+          <li class="menu-item"><a href="/archives/">檔案</a></li>
+        
+          <li class="menu-item"><a href="/tools/">工具</a></li>
+        
+          <li class="menu-item"><a href="/about/">關於</a></li>
+        
+      </ul>
+    </nav>
+  </div>
+</header>
+
+  <main id="main" class="main">
+    
+<article class="post container" itemscope itemtype="https://schema.org/BlogPosting">
+  <header class="post-head">
+    <time class="post-date" datetime="2026-12-11T21:30:00+08:00" itemprop="datePublished">2026.12.11</time>
+    <h1 class="post-title" itemprop="headline">跟著 ETF 資金走 — 用比特幣現貨 ETF 申贖決定做多、做空還是空手</h1>
+  </header>
+  <div class="post-block post-sheet">
+    <aside class="post-margin" aria-label="文章資訊">
+      <dl class="post-facts">
+        
+          <dt>分類</dt>
+          <dd><a href="/categories/Trading/">Trading</a> </dd>
+        
+        
+          <dt>標籤</dt>
+          <dd class="post-tags"><a href="/tags/BTC/">BTC</a> <a href="/tags/ETF/">ETF</a> <a href="/tags/%E5%9B%9E%E6%B8%AC/">回測</a> </dd>
+        
+        
+      </dl>
+      
+        <details class="post-toc" open>
+          <summary>目錄</summary>
+          <ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%83%B3%E6%B3%95"><span class="nav-number">1.</span> <span class="nav-text">想法</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E6%80%8E%E9%BA%BC%E9%81%BF%E5%85%8D%E5%81%B7%E7%9C%8B%E6%9C%AA%E4%BE%86"><span class="nav-number">2.</span> <span class="nav-text">怎麼避免偷看未來</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9E%E6%B8%AC%E7%B5%90%E6%9E%9C"><span class="nav-number">3.</span> <span class="nav-text">回測結果</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%A9%A6%E9%81%8E%E4%BD%86%E6%B2%92%E6%9C%89%E7%94%A8%E7%9A%84%E6%94%B9%E8%89%AF"><span class="nav-number">4.</span> <span class="nav-text">試過但沒有用的改良</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E8%A6%81%E6%B3%A8%E6%84%8F%E7%9A%84%E9%A2%A8%E9%9A%AA"><span class="nav-number">5.</span> <span class="nav-text">要注意的風險</span></a></li></ol>
+        </details>
+      
+    </aside>
+    <div class="post-body" itemprop="articleBody">
+      <p>2024 年美國現貨比特幣 ETF 上市後，每天有幾億美元因為申購和贖回進出。這個策略只看一件事：<strong>這些錢最近是持續流進來，還是持續流出去</strong>。流入就做多，流出就做空，看不清楚就空手。</p>
+<span id="more"></span>
+
+<hr>
+<h2 id="想法"><a href="#想法" class="headerlink" title="想法"></a>想法</h2><p>ETF 的申購和贖回，是退休基金、投顧、企業財務這類資金真正買進或賣出比特幣。這群人不會因為一根 K 線就改變主意，資金方向一旦形成，通常會持續好幾週。而且資料是公開的，每天收盤後各家 ETF 都會公布。</p>
+<p>所以策略不看任何技術指標，只問：</p>
+<ol>
+<li>最近一段時間 ETF 累積是淨流入還是淨流出？</li>
+<li>換幾種不同長度的時間去看，答案是不是都一樣？</li>
+</ol>
+<p>方向明確才進場，不明確就空手；方向消失就平倉。</p>
+<blockquote>
+<p>具體的判斷規則、參數與交易設定不公開。</p>
+</blockquote>
+<h2 id="怎麼避免偷看未來"><a href="#怎麼避免偷看未來" class="headerlink" title="怎麼避免偷看未來"></a>怎麼避免偷看未來</h2><p>只在資料<strong>正式公布之後</strong>才使用，回測還刻意再保守地延後一段時間。資料源壞掉、太久沒更新時一律空手。</p>
+<h2 id="回測結果"><a href="#回測結果" class="headerlink" title="回測結果"></a>回測結果</h2><p>用 freqtrade 回測，扣手續費與資金費率，使用槓桿。<strong>2024-02 ~ 2025-06 是訓練期</strong>（所有設計決定都在這段做），<strong>2025-07 之後只拿來驗證</strong>，看過驗證結果後沒有再改任何參數。</p>
+<table>
+<thead>
+<tr>
+<th>期間</th>
+<th>策略報酬</th>
+<th>最大回撤</th>
+<th>Sharpe</th>
+<th>同期 BTC 持有</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>訓練 2024-02-15 ~ 2025-06-30</td>
+<td>+234%</td>
+<td>24%</td>
+<td>1.45</td>
+<td>+102%（回撤 32%）</td>
+</tr>
+<tr>
+<td>驗證 2025-07-01 ~ 2026-12-11</td>
+<td>+323%</td>
+<td>33%</td>
+<td>1.21</td>
+<td>−56%（回撤 67%）</td>
+</tr>
+<tr>
+<td>全期</td>
+<td>+1326%</td>
+<td>34%</td>
+<td>1.34</td>
+<td>−11%</td>
+</tr>
+</tbody></table>
+<ul>
+<li>51 筆交易，勝率不到一半。賺錢靠少數抱住整段趨勢的單子，不靠勝率。</li>
+<li>2025 下半年到 2026 年 BTC 從高點腰斬，驗證期 17 筆多單合計只有 +3%，13 筆空單合計 +300%。換句話說，<strong>這套策略的價值在於能跟著資金一起轉空</strong>；只做多的話，驗證期會差很多。</li>
+<li>上表的回撤只算已平倉的結果，持倉中的浮動回撤更深。</li>
+</ul>
+<h2 id="試過但沒有用的改良"><a href="#試過但沒有用的改良" class="headerlink" title="試過但沒有用的改良"></a>試過但沒有用的改良</h2><p>在訓練期試了很多改良，最後都沒採用，因為驗證期全部不如原版：</p>
+<ul>
+<li><strong>短線進出場</strong>（技術指標、緊停損）：被雜訊洗掉，比直接跟著資金方向持倉差。</li>
+<li><strong>只挑一個「最佳」時間長度</strong>：換一段時間就失靈，改用多個長度一起看比較穩。</li>
+<li><strong>49 種訊號變體</strong>（趨勢斜率、加權、強度門檻、多數決、用 MSTR &#x2F; COIN 股價確認）：訓練期勝過原版的，驗證期全部輸。</li>
+<li><strong>移動停利</strong>：訓練期很好看，驗證期反而變差。</li>
+<li><strong>機器學習信心值</strong>、<strong>加 ETH</strong>、<strong>加大槓桿</strong>：沒有提升 Sharpe，只放大回撤。</li>
+</ul>
+<h2 id="要注意的風險"><a href="#要注意的風險" class="headerlink" title="要注意的風險"></a>要注意的風險</h2><ul>
+<li><strong>樣本很短</strong>：現貨 ETF 2024 年才上市，回測不到 3 年、51 筆交易。我自己規劃時把 Sharpe 打折到 1.0 左右看待。</li>
+<li><strong>資料延遲</strong>：回測假設資料在固定時間前公布。如果實際公布晚了一天以上，報酬會明顯縮水。</li>
+<li><strong>單一訊號</strong>：所有部位都押在同一個資訊來源。如果 ETF 資金流不再領先價格，策略就會失效。</li>
+<li><strong>槓桿與回撤</strong>：使用槓桿時，回撤 30 ~ 40% 是正常範圍。不要放超過自己能承受腰斬的資金。</li>
+</ul>
+<hr>
+<p>本文是個人研究紀錄，不構成投資建議。合約交易可能在短時間內大幅虧損。</p>
+
+    </div>
+  </div>
+  <nav class="post-nav" aria-label="上一篇與下一篇">
+    <span></span>
+    
+      <a class="post-nav-item post-nav-next" href="/2026/12/09/notchstatus/" rel="next"><span class="post-nav-label">較舊</span><span class="post-nav-title">NotchStatus — 把 Claude Code 的狀態放上 MacBook 瀏海</span></a>
+    
+  </nav>
+</article>
+
+  </main>
+  <footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-mark">PekkaChiu</p>
+    <ul class="footer-links">
+      
+        <li><a href="/">首頁</a></li>
+      
+        <li><a href="/archives/">檔案</a></li>
+      
+        <li><a href="/tools/">工具</a></li>
+      
+        <li><a href="/about/">關於</a></li>
+      
+    </ul>
+    <p class="footer-note">&copy; PekkaChiu，2025 年開始寫，以 <a target="_blank" rel="noopener" href="https://hexo.io">Hexo</a> 製作。</p>
+  </div>
+</footer>
+
+  <button class="back-to-top" type="button" aria-label="回到頂部" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
+  <script src="/js/almanac.js" defer></script>
+</body>
+</html>
